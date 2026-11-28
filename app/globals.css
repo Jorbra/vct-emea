@@ -3970,7 +3970,8 @@ html[data-ft~="direct2"] .rstrip li.rsq-last { animation: rsqlast 1.6s ease-out 
   .ldpoint, .ldnow, .livebadge { border: 1px solid CanvasText; }
 }
 .aplink { display: inline-block; margin-top: 4px; font-size: 12px; }
-.apvisitor { display: flex; gap: 8px; align-items: center; margin: 8px 0; font-size: 13px; }
+.apvisitor { display: flex; gap: 8px; align-items: center; justify-content: flex-start; margin: 8px 0; font-size: 13px; cursor: pointer; }
+.apvisitor input { width: 18px; height: 18px; flex: none; margin: 0; padding: 0; }
 
 /* preview "match2" (lib/apercu.js): the time left, share and copy the result on the match page */
 .mmrel, .m2only { display: none !important; }
