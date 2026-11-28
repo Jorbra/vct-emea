@@ -121,3 +121,38 @@ test("a round of reads: the list, then every match being played, which the site 
   saveItem("vlr_live", "meq1:none", { at: "2020-01-01T00:00:00Z" }, db);
   assert.equal(liveDetail(db, "meq1", "none"), null);
 });
+
+test("a page only read again for the new reader (its rounds) waits while vlr.gg shows a match being played", async () => {
+  const db = getDb();
+  setQualifierTeams(db, "meq1", Array.from({ length: 8 }, (_, i) => `Team ${i}`).join("\n"));
+  const ms = allMatches(getState(db)).filter((x) => x.event === "meq1" && x.a && x.b && x.a.name && x.b.name).slice(0, 2);
+  // the first one being played, the second one over and read long ago by the former reader
+  const vlr = [{ id: 2000, a: ms[0].a.name, b: ms[0].b.name, live: true, sa: 0, sb: 0 }, { id: 2001, a: ms[1].a.name, b: ms[1].b.name, done: true, sa: 2, sb: 0 }];
+  const listHtml = list(vlr).replace(`href="/2001/x-vs-y" class="wf-module-item match-item">`, `href="/2001/x-vs-y" class="wf-module-item match-item"><div class="ml mod-completed"></div>`);
+  saveItem("vlr_match", `meq1:${ms[1].id}`, { v: 3, full: true, at: "2026-01-01T00:00:00Z", reads: 2, vod: true, complete: true, score: { sa: 2, sb: 0 }, extra: null }, db);
+  const asked = [];
+  const fetcher = async (url) => {
+    asked.push(String(url).replace("https://www.vlr.gg", ""));
+    const m = vlr.find((x) => String(url).includes(`/${x.id}/`));
+    return { ok: true, status: 200, text: async () => (m ? page(m.a, m.b) : listHtml) };
+  };
+  const now = Date.now() + 3600000;
+  saveItem("vlr_event", "vlr:3177", { at: new Date(now).toISOString(), matches: [] }, db);
+  await vlrMatchesIfDue(now, { gap: 0, fetcher });
+  assert.ok(asked.includes("/2000/x-vs-y"), asked.join());
+  assert.ok(!asked.includes("/2001/x-vs-y"), asked.join());
+});
+
+test("with no match being played, the former reader's page is read again (one a round)", async () => {
+  const db = getDb();
+  const ms = allMatches(getState(db)).filter((x) => x.event === "meq1" && x.a && x.b && x.a.name && x.b.name).slice(0, 2);
+  const vlr = [{ id: 2001, a: ms[1].a.name, b: ms[1].b.name, done: true, sa: 2, sb: 0 }];
+  const listHtml = list(vlr).replace(`href="/2001/x-vs-y" class="wf-module-item match-item">`, `href="/2001/x-vs-y" class="wf-module-item match-item"><div class="ml mod-completed"></div>`);
+  saveItem("vlr_match", `meq1:${ms[1].id}`, { v: 3, full: true, at: "2026-01-01T00:00:00Z", reads: 2, vod: true, complete: true, score: { sa: 2, sb: 0 }, extra: null }, db);
+  const asked = [];
+  const fetcher = async (url) => { asked.push(String(url).replace("https://www.vlr.gg", "")); return { ok: true, status: 200, text: async () => (String(url).includes("/2001/") ? page(vlr[0].a, vlr[0].b) : listHtml) }; };
+  const now = Date.now() + 3 * 3600000;
+  saveItem("vlr_event", "vlr:3177", { at: new Date(now).toISOString(), matches: [] }, db);
+  await vlrMatchesIfDue(now, { gap: 0, fetcher });
+  assert.ok(asked.includes("/2001/x-vs-y"), asked.join());
+});
