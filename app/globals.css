@@ -4586,3 +4586,10 @@ html:not([data-ft~="podium"]) .ft-podium { display: none !important; }
 .qpdstep.p3 { border-color: color-mix(in srgb, #c68a4e 50%, var(--line)); }
 .qpdstep:hover { transform: translateY(-2px); }
 @media (max-width: 520px) { .qpodium { gap: 6px; } .qpdstep b { font-size: 13px; } .qpdstep.p1 b { font-size: 15px; } }
+
+/* a map's chip: name, first logo, score, second logo */
+.mcchip { gap: 5px; }
+.mcmap { font-weight: 800; text-transform: uppercase; letter-spacing: .03em; margin-inline-end: 2px; }
+.mcsc { font-variant-numeric: tabular-nums; color: var(--muted); }
+.mcsc b { font-weight: 700; color: var(--fg); }
+.mcsc b.won { color: var(--lime-text, var(--lime)); }
