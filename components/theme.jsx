@@ -39,6 +39,21 @@ const DISPLAY = [
 
 const MODES = [["auto", "Auto", Auto], ["light", "Light", Sun], ["dark", "Dark", Moon]];
 
+/**
+ * A change of colours seen as a circle that opens from the button pressed (where the browser can, and the visitor
+ * did not ask for less motion); otherwise the change is made at once.
+ */
+function circle(from, change) {
+  const d = document.documentElement;
+  if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) { change(); return; }
+  const r = from && from.getBoundingClientRect();
+  d.style.setProperty("--vtx", r ? `${r.left + r.width / 2}px` : "50%");
+  d.style.setProperty("--vty", r ? `${r.top + r.height / 2}px` : "0px");
+  d.classList.add("vt-theme");
+  const t = document.startViewTransition(change);
+  t.finished.finally(() => d.classList.remove("vt-theme"));
+}
+
 /** The theme: Auto (the phone or computer decides), Light or Dark. A small menu of three choices, kept on this device. */
 export function ThemeSwitch() {
   const tr = useT();
@@ -69,12 +84,13 @@ export function ThemeSwitch() {
   }, [open]);
 
   const pick = (m) => {
-    setMode(applyTheme(m));
+    circle(box.current && box.current.querySelector(".themesw"), () => setMode(applyTheme(m)));
     pushAccount({ prefs: { theme: m } });
     setOpen(false);
   };
 
-  const pickPal = (k) => {
+  const pickPal = (k, ev) => circle(ev && ev.currentTarget, () => applyPal(k));
+  const applyPal = (k) => {
     const d = document.documentElement;
     setPal(k);
     if (k) d.dataset.palette = k; else delete d.dataset.palette;
@@ -123,7 +139,7 @@ export function ThemeSwitch() {
             <div>
               {PALETTES.map(([k, n, bg, ac]) => (
                 <button key={k || "slate"} type="button" role="menuitemradio" aria-checked={pal === k} aria-label={tr(n)} title={tr(n)} className={"paldot" + (pal === k ? " on" : "")}
-                  style={{ background: `linear-gradient(135deg, ${bg} 0 55%, ${ac} 55%)` }} onClick={() => pickPal(k)} />
+                  style={{ background: `linear-gradient(135deg, ${bg} 0 55%, ${ac} 55%)` }} onClick={(e) => pickPal(k, e)} />
               ))}
             </div>
           </div>

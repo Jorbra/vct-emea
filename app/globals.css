@@ -4772,3 +4772,40 @@ html[data-textsize="tresgrand"] #content { zoom: 1.22; }
 }
 /* panneau « Plus » ouvert : seule sa pastille reste allumée */
 @media (max-width: 759px) { .mtabs:has(button.mtab.on) a.mtab.on .mticon { background: none; box-shadow: none; } }
+
+/* ——— Transitions ——— */
+/* 1. La pastille de la barre du bas glisse de l'ancien onglet au nouveau (d'une page à l'autre) */
+@media (max-width: 759px) {
+  a.mtab.on .mticon, button.mtab.on .mticon { view-transition-name: mtpill; }
+  .mtabs:has(button.mtab.on) a.mtab.on .mticon { view-transition-name: none; }
+}
+::view-transition-group(mtpill) { animation-duration: .42s; animation-timing-function: cubic-bezier(.3, 1.25, .5, 1); }
+::view-transition-old(mtpill), ::view-transition-new(mtpill) { animation-duration: .42s; }
+
+/* 2. Changer d'onglet : la page part sur le côté, la nouvelle arrive de l'autre */
+html[data-vt="droite"]::view-transition-old(root) { animation: vt-out-g .3s cubic-bezier(.4, 0, .2, 1) both; }
+html[data-vt="droite"]::view-transition-new(root) { animation: vt-in-d .34s cubic-bezier(.2, .8, .2, 1) both; }
+html[data-vt="gauche"]::view-transition-old(root) { animation: vt-out-d .3s cubic-bezier(.4, 0, .2, 1) both; }
+html[data-vt="gauche"]::view-transition-new(root) { animation: vt-in-g .34s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes vt-out-g { to { opacity: 0; transform: translateX(-14%); } }
+@keyframes vt-out-d { to { opacity: 0; transform: translateX(14%); } }
+@keyframes vt-in-d { from { opacity: 0; transform: translateX(18%); } }
+@keyframes vt-in-g { from { opacity: 0; transform: translateX(-18%); } }
+
+/* 3. Le panneau « Plus » : les pages arrivent en cascade */
+@media (max-width: 759px) {
+  .mtmore { animation: mtfade .2s ease both; }
+  .mtmore nav.mtgrid a { animation: mtitem .32s cubic-bezier(.2, .8, .2, 1.15) backwards; animation-delay: calc(min(var(--i, 0), 20) * 14ms); }
+}
+@keyframes mtfade { from { opacity: 0; } }
+@keyframes mtitem { from { opacity: 0; transform: translateY(14px) scale(.9); } }
+
+/* 4. Thème ou couleurs : un cercle s'ouvre depuis le bouton pressé (components/theme.jsx) */
+html.vt-theme .sitenav, html.vt-theme .mtabs, html.vt-theme .brandh, html.vt-theme .mticon { view-transition-name: none !important; }
+html.vt-theme::view-transition-old(root) { animation: none; }
+html.vt-theme::view-transition-new(root) { animation: vt-circle .6s cubic-bezier(.4, 0, .2, 1) both; }
+@keyframes vt-circle { from { clip-path: circle(0 at var(--vtx, 50%) var(--vty, 0)); } to { clip-path: circle(150vmax at var(--vtx, 50%) var(--vty, 0)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-vt]::view-transition-old(root), html[data-vt]::view-transition-new(root), ::view-transition-group(mtpill), .mtmore, .mtmore nav.mtgrid a { animation: none; }
+}

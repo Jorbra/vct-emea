@@ -23,6 +23,10 @@ const I = {
 };
 const Icon = ({ k }) => <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{I[k]}</svg>;
 
+// the bar's tabs in order: going to a tab further right slides the page to the left, and the other way (globals.css, html[data-vt])
+const ORDER = ["/", "/live", "/calendar", "/predictions"];
+export const VT_KEY = "vct-vt";
+
 /** On phones: the main pages in a bar at the bottom of the screen, the live count in red, the rest under "More". */
 export default function MobileTabs() {
   const tr = useT();
@@ -32,8 +36,16 @@ export default function MobileTabs() {
   useEffect(() => setMore(false), [path]);
   if (path.startsWith("/admin") || path.startsWith("/overlay")) return null;
   const is = (href) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
+  const slide = (href) => {
+    const from = ORDER.findIndex((h) => is(h));
+    const to = ORDER.indexOf(href);
+    if (from < 0 || to < 0 || from === to) return;
+    const dir = to > from ? "droite" : "gauche";
+    document.documentElement.dataset.vt = dir;
+    try { sessionStorage.setItem(VT_KEY, dir); } catch { /* private mode: a plain fade */ }
+  };
   const tab = (href, icon, label, extra = null) => (
-    <a href={href} className={"mtab" + (is(href) ? " on" : "")} aria-current={is(href) ? "page" : undefined}>
+    <a href={href} onClick={() => slide(href)} className={"mtab" + (is(href) ? " on" : "")} aria-current={is(href) ? "page" : undefined}>
       <span className="mticon"><Icon k={icon} />{extra}</span><span className="mtlabel">{label}</span>
     </a>
   );
@@ -41,7 +53,7 @@ export default function MobileTabs() {
     <>
       {more && (
         <div className="mtmore" role="dialog" aria-label={tr("More")} onClick={() => setMore(false)}>
-          <nav className="mtgrid" onClick={(e) => e.stopPropagation()}>{MORE.map(([href, label, icon]) => <a key={href} href={href} aria-current={is(href) ? "page" : undefined}><span aria-hidden="true">{icon}</span>{tr(label)}</a>)}</nav>
+          <nav className="mtgrid" onClick={(e) => e.stopPropagation()}>{MORE.map(([href, label, icon], i) => <a key={href} href={href} style={{ "--i": i }} aria-current={is(href) ? "page" : undefined}><span aria-hidden="true">{icon}</span>{tr(label)}</a>)}</nav>
         </div>
       )}
       <nav className={"mtabs" + (live > 0 ? " haslive" : "")} aria-label={tr("Navigation")}>
