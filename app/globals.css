@@ -4809,3 +4809,23 @@ html.vt-theme::view-transition-new(root) { animation: vt-circle .6s cubic-bezier
 @media (prefers-reduced-motion: reduce) {
   html[data-vt]::view-transition-old(root), html[data-vt]::view-transition-new(root), ::view-transition-group(mtpill), .mtmore, .mtmore nav.mtgrid a { animation: none; }
 }
+
+/* ——— La barre du haut (logo, réglages, recherche) : plus de rectangle plein posé sur la page ———
+   Téléphone : elle ne reste pas en haut, son fond devient transparent (la page et le fond animé passent derrière).
+   Ordinateur : elle reste en haut avec la navigation, sur un verre flouté qui court sur toute la largeur. */
+@media (max-width: 759px) { .topbar { background: transparent; } }
+@media (min-width: 760px) {
+  body { overflow-x: clip; }
+  .topbar { background: transparent; isolation: isolate; }
+  .topbar::before {
+    content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: calc(50% - 50vw); right: calc(50% - 50vw); pointer-events: none;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3);
+  }
+  /* la navigation fait défiler ses onglets : son verre court sur la largeur par une ombre, coupée en haut et en bas */
+  .sitenav {
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3);
+    box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--bg) 82%, transparent); clip-path: inset(0 -100vmax);
+  }
+}
