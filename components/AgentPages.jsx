@@ -178,63 +178,110 @@ export const AgentPage = (p) => <LangProvider lang={p.lang}><Agent {...p} /></La
 
 // ---- every agent's abilities in one table (preview « agtable »)
 
-/** Each agent on a row: its role, its four abilities (icon, key, name, what it does in a sentence) and the site's numbers. */
+const SLOTS = ["Grenade", "Ability1", "Ability2", "Ultimate"];
+const ROLE_ORDER = ["Duelist", "Initiator", "Controller", "Sentinel"];
+const ROLE_ICON = { Duelist: "⚔️", Initiator: "🔎", Controller: "🌫️", Sentinel: "🛡️" };
+const fold = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+/** Each agent on a row: its role, its four abilities (icon, key, name, what it does in a sentence; a click shows the whole
+ * texts) and the site's numbers. A search box (agent, ability, words), and the agents grouped by role when sorted so. */
 function AgentTable({ list, role, sort }) {
   const tr = useT();
   const fr = tr.lang === "fr";
-  const rows = (role ? list.filter((a) => a.role === role) : list).slice().sort(
+  const [q, setQ] = useState("");
+  // the rows opened to their whole texts, and the texts read so far: { key: abilities | "loading" | "failed" }
+  const [open, setOpen] = useState({});
+  const [full, setFull] = useState({});
+  const toggle = (k) => {
+    setOpen((o) => ({ ...o, [k]: !o[k] }));
+    if (full[k] && full[k] !== "failed") return;
+    setFull((f) => ({ ...f, [k]: "loading" }));
+    fetch(`/api/agent-abilities?k=${encodeURIComponent(k)}`).then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((j) => setFull((f) => ({ ...f, [k]: j.abilities })), () => setFull((f) => ({ ...f, [k]: "failed" })));
+  };
+  const words = fold(q).split(/\s+/).filter(Boolean);
+  const hay = (a) => fold([a.name, tr(ROLE[a.role] || a.role), ...a.abilities.flatMap((x) => { const t = (fr ? x.fr : x.en) || x.en; return [t.name, t.short]; })].join(" "));
+  const byRole = (x) => (ROLE_ORDER.indexOf(x.role) < 0 ? 9 : ROLE_ORDER.indexOf(x.role));
+  const rows = (role ? list.filter((a) => a.role === role) : list).filter((a) => words.every((w) => hay(a).includes(w))).slice().sort(
     sort === "win" ? (x, y) => (y.pct ?? -1) - (x.pct ?? -1) || y.picks - x.picks
       : sort === "name" ? (x, y) => x.name.localeCompare(y.name)
-        : (x, y) => y.picks - x.picks || x.name.localeCompare(y.name));
-  if (!rows.length) return <EmptyState text={tr("No agent.")} />;
+        : sort === "role" ? (x, y) => byRole(x) - byRole(y) || y.picks - x.picks || x.name.localeCompare(y.name)
+          : (x, y) => y.picks - x.picks || x.name.localeCompare(y.name));
+  const top = Math.max(1, ...list.map((a) => a.share || 0));
+  const row = (a) => {
+    const t = open[a.key] ? full[a.key] : null;
+    return (
+      <tr key={a.key} className={open[a.key] ? "agtopen" : ""} style={{ "--agc": a.color || "var(--lime)" }}>
+        <th scope="row" className="agtwho">
+          <a href={`/agent/${a.key}`}>
+            {a.icon ? <img src={a.icon} alt="" width="40" height="40" loading="lazy" /> : null}
+            <span><b>{a.name}</b><small>{a.role ? `${ROLE_ICON[a.role] || ""} ${tr(ROLE[a.role] || a.role)}` : ""}</small></span>
+          </a>
+          <button type="button" className="agtmore" aria-expanded={!!open[a.key]} onClick={() => toggle(a.key)}>{open[a.key] ? `▴ ${tr("Shorter")}` : `▾ ${tr("Read all")}`}</button>
+        </th>
+        {SLOTS.map((slot) => {
+          const x = a.abilities.find((y) => y.slot === slot);
+          if (!x) return <td key={slot} className="agtab none">–</td>;
+          const s = (fr ? x.fr : x.en) || x.en;
+          const whole = Array.isArray(t) ? t.find((y) => y.slot === slot) : null;
+          const wt = whole ? (fr ? whole.fr : whole.en) || whole.en : null;
+          return (
+            <td key={slot} className={"agtab" + (slot === "Ultimate" ? " ult" : "")}>
+              <button type="button" className="agtabhead" onClick={() => toggle(a.key)} title={open[a.key] ? tr("Shorter") : tr("Read all")}>
+                {x.icon ? <img src={x.icon} alt="" width="30" height="30" loading="lazy" /> : null}
+                <kbd>{KEYS[slot]}</kbd>
+                <b>{s.name}</b>
+              </button>
+              {wt ? <div className="agtabfull abdesc"><AbilityText text={wt.text} /></div>
+                : <span className="agtabtext">{open[a.key] && t === "loading" ? tr("Loading…") : s.short}</span>}
+            </td>
+          );
+        })}
+        <td className="agtnums">
+          {a.picks ? (
+            <>
+              <span className="agtbar" title={tr("Share of the teams that played it")}><i style={{ width: `${Math.round((a.share / top) * 100)}%` }} /></span>
+              <span><b>{a.share}%</b> {tr("of the teams")}</span>
+              {a.pct != null && <span><b>{a.pct}%</b> {tr("maps won")}</span>}
+              {a.maps.length > 0 && <span className="agtmaps">{a.maps.map((m) => <a key={m.map} href={`/map/${encodeURIComponent(m.map.toLowerCase())}`} title={tr("{pct}% of the teams play it on {map}", { pct: m.pct, map: m.map })}>{m.map} <small>{m.pct}%</small></a>)}</span>}
+            </>
+          ) : <span className="muted">{tr("Not played yet")}</span>}
+        </td>
+      </tr>
+    );
+  };
+  // grouped by role: a heading row before each role's agents
+  const body = [];
+  let last = null;
+  for (const a of rows) {
+    if (sort === "role" && a.role !== last) {
+      last = a.role;
+      const n = rows.filter((x) => x.role === a.role).length;
+      body.push(<tr key={`role-${a.role}`} className="agtrole"><th colSpan={6} scope="rowgroup">{ROLE_ICON[a.role] || ""} {tr(ROLE[a.role] || a.role || "Other")} <small>{n}</small></th></tr>);
+    }
+    body.push(row(a));
+  }
   return (
     <div className="agtablewrap">
-      <table className="agtable">
-        <thead>
-          <tr>
-            <th scope="col">{tr("Agent")}</th>
-            {["C", "Q", "E", "X"].map((k) => <th key={k} scope="col" className="agtabil"><kbd>{k}</kbd>{k === "X" ? ` ${tr("Ultimate")}` : ""}</th>)}
-            <th scope="col" className="agtnums">{tr("On the site's events")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((a) => (
-            <tr key={a.key} style={{ "--agc": a.color || "var(--lime)" }}>
-              <th scope="row" className="agtwho">
-                <a href={`/agent/${a.key}`}>
-                  {a.icon ? <img src={a.icon} alt="" width="40" height="40" loading="lazy" /> : null}
-                  <span><b>{a.name}</b><small>{a.role ? tr(ROLE[a.role] || a.role) : ""}</small></span>
-                </a>
-              </th>
-              {["Grenade", "Ability1", "Ability2", "Ultimate"].map((slot) => {
-                const x = a.abilities.find((y) => y.slot === slot);
-                if (!x) return <td key={slot} className="agtab none">–</td>;
-                const t = (fr ? x.fr : x.en) || x.en;
-                return (
-                  <td key={slot} className={"agtab" + (slot === "Ultimate" ? " ult" : "")}>
-                    <span className="agtabhead">
-                      {x.icon ? <img src={x.icon} alt="" width="28" height="28" loading="lazy" /> : null}
-                      <kbd>{KEYS[slot]}</kbd>
-                      <b>{t.name}</b>
-                    </span>
-                    <span className="agtabtext">{t.short}</span>
-                  </td>
-                );
-              })}
-              <td className="agtnums">
-                {a.picks ? (
-                  <>
-                    <span><b>{a.share}%</b> {tr("of the teams")}</span>
-                    {a.pct != null && <span><b>{a.pct}%</b> {tr("maps won")}</span>}
-                    {a.maps.length > 0 && <span className="agtmaps">{a.maps.map((m) => <a key={m.map} href={`/map/${encodeURIComponent(m.map.toLowerCase())}`}>{m.map} <small>{m.pct}%</small></a>)}</span>}
-                  </>
-                ) : <span className="muted">{tr("Not played yet")}</span>}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="hint">{tr("Abilities in short: the whole text is on each agent's page. Source: valorant-api.com, read again every day.")}</p>
+      <div className="agtsearch">
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Agent, ability, word (smoke, wall, heal…)")} aria-label={tr("Search the agents and their abilities")} />
+        <small>{tr("{n} agents", { n: rows.length })}</small>
+      </div>
+      {!rows.length ? <EmptyState text={tr("No agent.")} /> : (
+        <div className="agtscroll">
+          <table className="agtable">
+            <thead>
+              <tr>
+                <th scope="col" className="agtwho">{tr("Agent")}</th>
+                {["C", "Q", "E", "X"].map((k) => <th key={k} scope="col" className="agtabil"><kbd>{k}</kbd>{k === "X" ? ` ${tr("Ultimate")}` : ""}</th>)}
+                <th scope="col" className="agtnums">{tr("On the site's events")}</th>
+              </tr>
+            </thead>
+            <tbody>{body}</tbody>
+          </table>
+        </div>
+      )}
+      <p className="hint">{tr("Abilities in short: a click shows their whole text. Source: valorant-api.com, read again every day.")}</p>
     </div>
   );
 }
@@ -253,10 +300,10 @@ function Agents({ list, leaders = {}, kit = [], view: firstView = "cards" }) {
   // a role to show only its agents
   const [role, setRole] = useState("");
   const roles = [...new Set([...list, ...kit].map((x) => x.role).filter(Boolean))];
-  const [sort, setSort] = useState("picks");
+  const [sort, setSort] = useState(firstView === "table" ? "role" : "picks");
   // the cards or the table of abilities (preview « agtable »), kept in the address so it can be shared
   const [view, setViewState] = useState(firstView === "table" ? "table" : "cards");
-  const setView = (v) => { setViewState(v); try { const u = new URL(location.href); if (v === "table") u.searchParams.set("vue", "competences"); else u.searchParams.delete("vue"); history.replaceState(null, "", u); } catch { /* address unchanged */ } };
+  const setView = (v) => { setViewState(v); setSort((x) => (v === "table" && x === "picks" ? "role" : v === "cards" && x === "role" ? "picks" : x)); try { const u = new URL(location.href); if (v === "table") u.searchParams.set("vue", "competences"); else u.searchParams.delete("vue"); history.replaceState(null, "", u); } catch { /* address unchanged */ } };
   // the cards' picture: the classic portrait or the Mastery I pose (the other one shows on hover), remembered on this device
   const [look, setLookState] = useState("classic");
   useEffect(() => { try { if (localStorage.getItem("vct-agent-look") === "pose") setLookState("pose"); } catch { /* not remembered */ } }, []);
@@ -281,7 +328,7 @@ function Agents({ list, leaders = {}, kit = [], view: firstView = "cards" }) {
             <button type="button" className={look === "classic" ? "on" : ""} aria-pressed={look === "classic"} onClick={() => setLook("classic")}>{tr("Classic")}</button>
             <button type="button" className={look === "pose" ? "on" : ""} aria-pressed={look === "pose"} onClick={() => setLook("pose")}>{tr("Mastery I")}</button>
           </div>
-          <SortPick value={sort} onChange={setSort} items={[["picks", tr("Most picked")], ["win", tr("Best win rate")], ["name", tr("A to Z")]]} />
+          <SortPick value={sort} onChange={setSort} items={[["picks", tr("Most picked")], ["win", tr("Best win rate")], ["name", tr("A to Z")], ...(view === "table" ? [["role", tr("By role")]] : [])]} />
         </div>
         {kit.length > 0 && view === "table" && <div className="ft-agtable agtableview"><AgentTable list={kit} role={role} sort={sort} /></div>}
         <div className="agcardsonly">
