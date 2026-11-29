@@ -4829,3 +4829,9 @@ html.vt-theme::view-transition-new(root) { animation: vt-circle .6s cubic-bezier
     box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--bg) 82%, transparent); clip-path: inset(0 -100vmax);
   }
 }
+/* Grand écran : la navigation est la colonne de gauche. Elle reprend son fond plein, sans l'ombre qui court sur la
+   largeur (elle voilait toute la page), et le verre de la barre du haut s'arrête aux bords de la colonne du contenu. */
+@media (min-width: 1100px) {
+  .sitenav { background: var(--bg); box-shadow: none; clip-path: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .topbar::before { left: -32px; right: -32px; }
+}
