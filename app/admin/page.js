@@ -44,14 +44,19 @@ export default async function Page({ params }) {
   // a moderator has the bot's dashboard only
   if (!me && (await currentStaff())) redirect("/admin/bot");
   const lang = normLang((await cookies()).get(LANG_COOKIE)?.value);
+  // a short pause before the long work below, so that the server sends the top of the page first (loading screen
+  // app/admin/loading.js, opening animation) instead of a blank tab until the editor is made
+  if (me) await new Promise((r) => setTimeout(r, 10));
   // Nothing from the database is sent to someone who is not signed in.
   const db = getDb();
   const state = me ? getState(db) : null;
   // the two slow parts (most of a second together), kept a little: the editor reloads this page after each save and every minute
   const recaps = me ? await keepFor("admin:recaps", 120000, () => Object.fromEntries(["q1", "q2", "trq1", "trq2", "meq1", "meq2", "naq1", "naq2"].map((ev) => [ev, state.qualifiers && state.qualifiers[ev] ? recapOf(state, readDetails(db, ev), ev) : null]))) : null;
   const today = dayOf();
+  // the vlr.gg report of the editor (a third of a second, every time): kept a minute, worked out again behind the page
+  const r14 = me ? await keepFor(`admin:r14:${today}`, 60000, () => editorR14(db, state, today)) : null;
   const results = me ? await keepFor(`admin:results:${today}`, 30000, () => resultsText(allMatches(state), EVENT_NAMES, today)) : "";
-  const initial = me ? { ...state, admin: { steps: listSteps(db), checklist: eventChecklist(state), health: healthReport(db), visits: visitReport(db), activity: activityReport(db), banner: readBanner(db), claims: listClaims(db), polls: listPolls(db), schedScores: listScheduledScores(db), dayBoard: dayBoard(state, listClaims(db)), me: me.who || "", drafts: newsDrafts(recaps, listNews(db)), comments: latestComments(db), sync: readItems("tsync_meta"), accounts: countAccounts(db), roles: me.who ? [] : listRoles(db), rosterDiffs: rosterDiffs(state, readTeamInfo()), who: me.who, undo: lastAction(db), history: listHistory(db, 200), editors: me.who ? [] : listEditors(db), seasons: listSeasons(db), news: listNews(db), voters: listVoters(db), r14: editorR14(db, state, today), sources: sourcesReport(db), syncLog: readSyncLog(db), teamAliases: readTeamAliases(db), scheduled: readScheduledNews(db), resultsText: results } } : null;
+  const initial = me ? { ...state, admin: { steps: listSteps(db), checklist: eventChecklist(state), health: healthReport(db), visits: visitReport(db), activity: activityReport(db), banner: readBanner(db), claims: listClaims(db), polls: listPolls(db), schedScores: listScheduledScores(db), dayBoard: dayBoard(state, listClaims(db)), me: me.who || "", drafts: newsDrafts(recaps, listNews(db)), comments: latestComments(db), sync: readItems("tsync_meta"), accounts: countAccounts(db), roles: me.who ? [] : listRoles(db), rosterDiffs: rosterDiffs(state, readTeamInfo()), who: me.who, undo: lastAction(db), history: listHistory(db, 200), editors: me.who ? [] : listEditors(db), seasons: listSeasons(db), news: listNews(db), voters: listVoters(db), r14, sources: sourcesReport(db), syncLog: readSyncLog(db), teamAliases: readTeamAliases(db), scheduled: readScheduledNews(db), resultsText: results } } : null;
   // signed in with an account that has no access: it is told so, rather than asked for a password
   const account = me ? "" : readAccountToken(db, (await cookies()).get(ACCOUNT_COOKIE)?.value, process.env.SESSION_SECRET);
   return <Admin initial={initial} isAdmin={!!me} denied={account} lang={lang} start={start} />;
