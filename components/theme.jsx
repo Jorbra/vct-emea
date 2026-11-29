@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { pushAccount } from "./account.js";
 import { applyTheme, currentTheme } from "../lib/theme.js";
 import { useT } from "./lang.jsx";
-import { BGFX_KEY, PALETTE_KEY } from "../lib/headscripts.js";
+import { BGFX_KEY, DENSITY_KEY, FONT_KEY, PALETTE_KEY, SIZE_KEY } from "../lib/headscripts.js";
 import { PALETTES } from "../lib/palettes.js";
 
 const Sun = () => (
@@ -30,6 +30,13 @@ const Auto = () => (
 // the animated backgrounds (globals.css, html[data-bgfx]): [key, name]
 const BGFX = [["", "Plain"], ["aurore", "Aurora"], ["grille", "Grid"], ["particules", "Particles"], ["vagues", "Waves"]];
 
+// the display settings (globals.css, html[data-font] / [data-textsize] / [data-density]): [attribute, key kept, label, choices]
+const DISPLAY = [
+  ["font", FONT_KEY, "Font", [["", "Site"], ["arrondie", "Rounded"], ["moderne", "Modern"], ["esport", "Esport"]]],
+  ["textsize", SIZE_KEY, "Text size", [["petit", "Small"], ["", "Normal"], ["grand", "Large"], ["tresgrand", "Very large"]]],
+  ["density", DENSITY_KEY, "Density", [["", "Comfortable"], ["compact", "Compact"]]],
+];
+
 const MODES = [["auto", "Auto", Auto], ["light", "Light", Sun], ["dark", "Dark", Moon]];
 
 /** The theme: Auto (the phone or computer decides), Light or Dark. A small menu of three choices, kept on this device. */
@@ -39,10 +46,11 @@ export function ThemeSwitch() {
   const [open, setOpen] = useState(false);
   const [pal, setPal] = useState("");
   const [fx, setFx] = useState("");
+  const [disp, setDisp] = useState({});
   const box = useRef(null);
 
   useEffect(() => {
-    const sync = () => { setMode(currentTheme()); setPal(document.documentElement.dataset.palette || ""); setFx(document.documentElement.dataset.bgfx || ""); };
+    const sync = () => { setMode(currentTheme()); setPal(document.documentElement.dataset.palette || ""); setFx(document.documentElement.dataset.bgfx || ""); setDisp({ ...document.documentElement.dataset }); };
     sync();
     window.addEventListener("vct-theme", sync);
     return () => window.removeEventListener("vct-theme", sync);
@@ -50,6 +58,7 @@ export function ThemeSwitch() {
 
   useEffect(() => {
     if (!open) return;
+    setDisp({ ...document.documentElement.dataset }); // a setting changed elsewhere (the compact switch of a page)
     const away = (e) => { if (box.current && !box.current.contains(e.target)) setOpen(false); };
     const key = (e) => { if (e.key === "Escape") setOpen(false); };
     document.addEventListener("pointerdown", away);
@@ -79,6 +88,13 @@ export function ThemeSwitch() {
     setFx(k);
     if (k) d.dataset.bgfx = k; else delete d.dataset.bgfx;
     try { if (k) localStorage.setItem(BGFX_KEY, k); else localStorage.removeItem(BGFX_KEY); } catch { /* private mode */ }
+  };
+
+  const pickDisp = (attr, key, k) => {
+    const d = document.documentElement;
+    if (k) d.dataset[attr] = k; else delete d.dataset[attr];
+    setDisp({ ...d.dataset });
+    try { if (k) localStorage.setItem(key, k); else localStorage.removeItem(key); } catch { /* private mode */ }
   };
 
   const [, name, Icon] = MODES.find((x) => x[0] === mode) || MODES[0];
@@ -119,6 +135,17 @@ export function ThemeSwitch() {
               ))}
             </div>
           </div>
+          {DISPLAY.map(([attr, key, title, choices]) => (
+            <div key={attr} className="palettes bgfxs" role="group" aria-label={tr(title)}>
+              <small>{tr(title)}</small>
+              <div>
+                {choices.map(([k, n]) => {
+                  const on = (disp[attr] || "") === k;
+                  return <button key={k || "base"} type="button" role="menuitemradio" aria-checked={on} className={"fxchip" + (on ? " on" : "") + (attr === "font" && k ? " ff-" + k : "")} onClick={() => pickDisp(attr, key, k)}>{tr(n)}</button>;
+                })}
+              </div>
+            </div>
+          ))}
         </div>
       )}
     </div>

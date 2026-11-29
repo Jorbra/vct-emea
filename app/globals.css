@@ -4701,3 +4701,35 @@ html[data-bgfx="particules"]::before { background-image: radial-gradient(2px 2px
 html[data-bgfx="vagues"]::before { background: linear-gradient(120deg, transparent 0 30%, color-mix(in srgb, var(--lime) 22%, transparent) 45%, transparent 60%), linear-gradient(300deg, transparent 0 35%, color-mix(in srgb, var(--live, #ff4655) 22%, transparent) 50%, transparent 65%); background-size: 300% 300%; animation: fxwave 14s ease-in-out infinite alternate; }
 @keyframes fxwave { to { background-position: 100% 50%, 0% 50%; } }
 html[data-theme="light"][data-bgfx="particules"]::before { opacity: .9; }
+
+/* ——— Affichage : police, taille du texte, arrivée des pages et des blocs, cartes au survol ——— */
+html[data-font="arrondie"] { --font-body: var(--ff-nunito), system-ui, sans-serif; --font-display: var(--ff-nunito), system-ui, sans-serif; }
+html[data-font="moderne"] { --font-body: var(--ff-inter), system-ui, sans-serif; --font-display: var(--ff-inter), system-ui, sans-serif; }
+html[data-font="esport"] { --font-body: var(--ff-barlow), system-ui, sans-serif; --font-display: var(--ff-chakra), "Arial Narrow", sans-serif; }
+.thememenu .bgfxs button.ff-arrondie { font-family: var(--ff-nunito), sans-serif; }
+.thememenu .bgfxs button.ff-moderne { font-family: var(--ff-inter), sans-serif; }
+.thememenu .bgfxs button.ff-esport { font-family: var(--ff-chakra), sans-serif; }
+html[data-textsize="petit"] #content { zoom: .92; }
+html[data-textsize="grand"] #content { zoom: 1.1; }
+html[data-textsize="tresgrand"] #content { zoom: 1.22; }
+.thememenu { max-height: calc(100dvh - 80px); overflow-y: auto; overscroll-behavior: contain; }
+@media (max-width: 900px) { .thememenu { max-height: calc(100dvh - 160px); } }
+
+/* une nouvelle page glisse en place ; plus bas, les blocs apparaissent en arrivant à l'écran (components/Ambiance.jsx) */
+.pg-in > * { animation: pg-in .38s cubic-bezier(.2, .7, .2, 1) backwards; }
+@keyframes pg-in { from { opacity: 0; transform: translateY(12px); } }
+.rv:not(.rv-in) { opacity: 0; }
+.rv-in { animation: rv-in .55s cubic-bezier(.2, .7, .2, 1) backwards; }
+@keyframes rv-in { from { opacity: 0; transform: translateY(18px) scale(.985); } }
+
+/* les cartes se soulèvent et s'allument à la couleur de l'accent */
+@media (hover: hover) {
+  .evcard:hover, .mcard:hover, .livecard:hover, .informcard:hover, .recapteam:hover, .recordbox:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 26px -10px color-mix(in srgb, var(--lime) 55%, transparent), 0 0 0 1px color-mix(in srgb, var(--lime) 35%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) { .pg-in > *, .rv-in { animation: none; } .rv:not(.rv-in) { opacity: 1; } }
+@media print { .rv { opacity: 1 !important; } }
+/* menu du thème ouvert : la barre du haut passe devant la barre de navigation (même niveau sinon, la navigation l'emportait) */
+.topbar:has(.thememenu) { z-index: 31; }

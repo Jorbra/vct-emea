@@ -5,10 +5,14 @@ import { AR as AR_WORDS, TR as TR_WORDS } from "../lib/i18n-more.js";
 import { THEME_SCRIPT } from "../lib/theme.js";
 import { periodOf } from "../lib/period.js";
 import LogoContrast from "../components/LogoContrast";
-import { Barlow, Barlow_Condensed } from "next/font/google";
+import { Barlow, Barlow_Condensed, Chakra_Petch, Inter, Nunito } from "next/font/google";
 
 // the site's fonts, served by the site itself (fetched once at build time): no request to Google on each page
 const barlow = Barlow({ weight: ["400", "500", "600"], subsets: ["latin", "latin-ext"], display: "swap", variable: "--ff-barlow" });
+// the fonts a visitor can choose in the theme menu (html[data-font]): not preloaded, fetched only by those who pick one
+const nunito = Nunito({ subsets: ["latin", "latin-ext"], display: "swap", preload: false, variable: "--ff-nunito" });
+const inter = Inter({ subsets: ["latin", "latin-ext"], display: "swap", preload: false, variable: "--ff-inter" });
+const chakra = Chakra_Petch({ weight: ["500", "600", "700"], subsets: ["latin", "latin-ext"], display: "swap", preload: false, variable: "--ff-chakra" });
 const barlowCond = Barlow_Condensed({ weight: ["600", "700", "800"], subsets: ["latin", "latin-ext"], display: "swap", variable: "--ff-barlow-cond" });
 import { isAdmin } from "../lib/session.js";
 import EditorAccess from "../components/EditorAccess";
@@ -26,6 +30,7 @@ import { getDb } from "../lib/db.js";
 import { shownApercu } from "../lib/apercu.js";
 import { LazyCloseAlerts, LazyCommandPalette, LazyKeyHelp, LazyLiveTeamBanner, LazyMatchAlerts, LazyMatchNightTheme, LazyResultToast, LazyUpdateNotice, LazyWelcome } from "../components/LazyLayout.jsx";
 import ScoreFlash from "../components/ScoreFlash.jsx";
+import Ambiance from "../components/Ambiance.jsx";
 import { activeBanner } from "../lib/round6.js";
 
 export async function generateMetadata() {
@@ -63,7 +68,7 @@ export default async function RootLayout({ children }) {
   const asVisitor = jar.get("vct-visitor-view")?.value === "1";
   try { ft = shownApercu(getDb(), admin && !asVisitor); } catch { /* no database yet: none */ }
   return (
-    <html lang={lang} dir={isRtl(lang) ? "rtl" : "ltr"} data-period={periodOf()} data-ft={ft.join(" ")} className={`${barlow.variable} ${barlowCond.variable}`} suppressHydrationWarning>
+    <html lang={lang} dir={isRtl(lang) ? "rtl" : "ltr"} data-period={periodOf()} data-ft={ft.join(" ")} className={`${barlow.variable} ${barlowCond.variable} ${nunito.variable} ${inter.variable} ${chakra.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT + ";" + HEAD_SCRIPT }} />
         <style dangerouslySetInnerHTML={{ __html: paletteCss() }} />
@@ -81,6 +86,7 @@ export default async function RootLayout({ children }) {
         <LazyMatchAlerts />
         <LangProvider lang={lang}><MobileTabs /><LazyResultToast /><LazyCloseAlerts /><Motion /><LazyMatchNightTheme /><TeamTheme /><LazyCommandPalette /><LazyKeyHelp /><LogoContrast /></LangProvider>
         <ScoreFlash />
+        <Ambiance />
         <AccountSync />
         <script dangerouslySetInnerHTML={{ __html: OFFLINE_SCRIPT }} />
       </body>
