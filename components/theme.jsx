@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { pushAccount } from "./account.js";
 import { applyTheme, currentTheme } from "../lib/theme.js";
 import { useT } from "./lang.jsx";
+import { PALETTE_KEY } from "../lib/headscripts.js";
+import { PALETTES } from "../lib/palettes.js";
 
 const Sun = () => (
   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -32,10 +34,11 @@ export function ThemeSwitch() {
   const tr = useT();
   const [mode, setMode] = useState("auto"); // known only in the browser
   const [open, setOpen] = useState(false);
+  const [pal, setPal] = useState("");
   const box = useRef(null);
 
   useEffect(() => {
-    const sync = () => setMode(currentTheme());
+    const sync = () => { setMode(currentTheme()); setPal(document.documentElement.dataset.palette || ""); };
     sync();
     window.addEventListener("vct-theme", sync);
     return () => window.removeEventListener("vct-theme", sync);
@@ -56,6 +59,15 @@ export function ThemeSwitch() {
     setMode(applyTheme(m));
     pushAccount({ prefs: { theme: m } });
     setOpen(false);
+  };
+
+  const pickPal = (k) => {
+    const d = document.documentElement;
+    setPal(k);
+    if (k) d.dataset.palette = k; else delete d.dataset.palette;
+    // the colour of the palette, not an accent chosen before
+    delete d.dataset.accent;
+    try { if (k) localStorage.setItem(PALETTE_KEY, k); else localStorage.removeItem(PALETTE_KEY); localStorage.removeItem("vct-accent"); } catch { /* private mode */ }
   };
 
   const [, name, Icon] = MODES.find((x) => x[0] === mode) || MODES[0];
@@ -79,6 +91,15 @@ export function ThemeSwitch() {
               <I /><span>{tr(n)}</span>{m === "auto" && <small>{tr("like the device")}</small>}
             </button>
           ))}
+          <div className="palettes" role="group" aria-label={tr("Colours")}>
+            <small>{tr("Colours")}</small>
+            <div>
+              {PALETTES.map(([k, n, bg, ac]) => (
+                <button key={k || "slate"} type="button" role="menuitemradio" aria-checked={pal === k} aria-label={tr(n)} title={tr(n)} className={"paldot" + (pal === k ? " on" : "")}
+                  style={{ background: `linear-gradient(135deg, ${bg} 0 55%, ${ac} 55%)` }} onClick={() => pickPal(k)} />
+              ))}
+            </div>
+          </div>
         </div>
       )}
     </div>

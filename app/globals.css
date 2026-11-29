@@ -4668,3 +4668,15 @@ html[data-ft~="agtable"] .agviews.astable .agcardsonly { display: none; }
 .agtwho small { display: flex; align-items: center; }
 .agtwho span.roleico { display: inline-block; color: var(--agc); }
 .agtrole .roleico { width: 1.3em; height: 1.3em; color: var(--lime); }
+
+/* The site's colours, chosen in the theme menu: the background in dark, and the colour of buttons and numbers (an accent
+   chosen in the footer still wins over it) */
+.palettes { display: grid; gap: 6px; margin-top: 4px; padding: 8px 10px 4px; border-top: 1px solid var(--line); }
+.palettes small { color: var(--muted); font-size: 12px; font-weight: 600; }
+.palettes > div { display: flex; flex-wrap: wrap; gap: 8px; max-width: 220px; }
+.thememenu .palettes button.paldot { display: block; width: 28px; height: 28px; min-height: 0; padding: 0; border-radius: 50%; border: 2px solid var(--line); }
+.thememenu .palettes button.paldot.on { border-color: var(--fg); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--lime); background-clip: padding-box; }
+.thememenu .palettes button.paldot.on::after, .thememenu .palettes button.paldot span::after { content: none; }
+/* in light, the numbers drawn in a darker lime take the palette's colour, darkened the same way */
+html[data-palette][data-theme="light"] :is(.pcardnums b, .nextunit b, .mcl.w .mcs, .mtab.on, .fmnum) { color: var(--lime-text); }
+html[data-palette][data-theme="light"] .evstate.live { background: var(--lime-text); }

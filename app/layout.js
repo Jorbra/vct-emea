@@ -18,6 +18,7 @@ import { LangProvider } from "../components/lang.jsx";
 import { TeamTheme } from "../components/visual.jsx";
 import { SiteBanner } from "../components/Round6Bits.jsx";
 import { HEAD_SCRIPT, OFFLINE_SCRIPT } from "../lib/headscripts.js";
+import { paletteCss } from "../lib/palettes.js";
 import { SiteFooter } from "../components/Round9.jsx";
 import { BackToTop } from "../components/Round14.jsx";
 import { Motion } from "../components/Round22.jsx";
@@ -65,6 +66,7 @@ export default async function RootLayout({ children }) {
     <html lang={lang} dir={isRtl(lang) ? "rtl" : "ltr"} data-period={periodOf()} data-ft={ft.join(" ")} className={`${barlow.variable} ${barlowCond.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT + ";" + HEAD_SCRIPT }} />
+        <style dangerouslySetInnerHTML={{ __html: paletteCss() }} />
         {/* Turkish or Arabic: their words come with the page, before the scripts read them (lib/i18n-extra-browser.js) */}
         {WITH_PAGE.includes(lang) && <script dangerouslySetInnerHTML={{ __html: `window.__vctDict=${JSON.stringify({ lang, d: lang === "tr" ? TR_WORDS : AR_WORDS }).replace(/</g, "\\u003c")};` }} />}
       </head>
