@@ -4724,7 +4724,7 @@ html[data-textsize="tresgrand"] #content { zoom: 1.22; }
 
 /* les cartes se soulèvent et s'allument à la couleur de l'accent */
 @media (hover: hover) {
-  .evcard:hover, .mcard:hover, .livecard:hover, .informcard:hover, .recapteam:hover, .recordbox:hover {
+  .evcard:hover, .mcard:hover, .livecard:hover, .informcard:hover, .recapteam:hover, .recordbox:hover, a.bt:hover {
     transform: translateY(-3px);
     box-shadow: 0 10px 26px -10px color-mix(in srgb, var(--lime) 55%, transparent), 0 0 0 1px color-mix(in srgb, var(--lime) 35%, transparent);
   }
