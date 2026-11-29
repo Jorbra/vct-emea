@@ -1,4 +1,5 @@
 "use client";
+import { askConfirm } from "../lib/ask.js";
 
 import { useCallback, useEffect, useState } from "react";
 import { LangProvider, LangSwitch, useT } from "./lang.jsx";
@@ -154,7 +155,7 @@ function DiscordPanel({ discord, oauth, onChange }) {
         <>
           <p>✅ {tr("Linked to {name} on Discord.", { name: discord.name })}</p>
           <p className="hint">{tr("Your predictions made with the bot count for this account. If your roles on the server open the editor, this account opens it too.")}</p>
-          <button type="button" className="btn" onClick={() => { if (window.confirm(tr("Unlink your Discord account?"))) ask("discord-unlink"); }}>{tr("Unlink Discord")}</button>
+          <button type="button" className="btn" onClick={async () => { if (await askConfirm(tr("Unlink your Discord account?"), { danger: true })) ask("discord-unlink"); }}>{tr("Unlink Discord")}</button>
         </>
       ) : code ? (
         <>

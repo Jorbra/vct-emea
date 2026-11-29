@@ -1,4 +1,5 @@
 "use client";
+import { askConfirm } from "../lib/ask.js";
 
 // The bot dashboard's "Accès à l'éditeur" (lib/staffaccess.js): the Discord roles that open the site's editor with
 // /editeur, and who signed in that way. Only the main account changes them.
@@ -66,7 +67,7 @@ export function EditorAccessRoles({ roles = [], busy, call }) {
             <span aria-hidden="true">{(LEVEL[x.level] || ["•"])[0]}</span>
             <b>{x.name || x.id}</b>
             <small className="bmuted">{(LEVEL[x.level] || ["", x.level])[1]} · dernière connexion {when(x.last)} · rôle vérifié {when(x.checked)}</small>
-            {main && <button type="button" className="btn small" disabled={busy} onClick={() => { if (window.confirm(`Retirer l'accès de ${x.name || x.id} ? Il sera déconnecté tout de suite ; s'il a encore le rôle, il pourra retaper /editeur.`)) call({ action: "staff-drop", id: x.id }, (j) => setData({ ...data, staff: j.staff })); }}>Déconnecter</button>}
+            {main && <button type="button" className="btn small" disabled={busy} onClick={async () => { if (await askConfirm(`Retirer l'accès de ${x.name || x.id} ? Il sera déconnecté tout de suite ; s'il a encore le rôle, il pourra retaper /editeur.`, { danger: true })) call({ action: "staff-drop", id: x.id }, (j) => setData({ ...data, staff: j.staff })); }}>Déconnecter</button>}
           </li>
         ))}</ul>
       )}

@@ -18,6 +18,7 @@ import { isAdmin } from "../lib/session.js";
 import EditorAccess from "../components/EditorAccess";
 import AccountSync from "../components/AccountSync";
 import MobileTabs from "../components/MobileTabs";
+import AskHost from "../components/AskHost";
 import { LangProvider } from "../components/lang.jsx";
 import { TeamTheme } from "../components/visual.jsx";
 import { SiteBanner } from "../components/Round6Bits.jsx";
@@ -96,7 +97,7 @@ export default async function RootLayout({ children }) {
         <EditorAccess lang={lang} isAdmin={admin} />
         {admin && <LangProvider lang={lang}><LazyUpdateNotice /></LangProvider>}
         <LazyMatchAlerts />
-        <LangProvider lang={lang}><MobileTabs /><LazyResultToast /><LazyCloseAlerts /><Motion /><LazyMatchNightTheme /><TeamTheme /><LazyCommandPalette /><LazyKeyHelp /><LogoContrast /></LangProvider>
+        <LangProvider lang={lang}><MobileTabs /><LazyResultToast /><LazyCloseAlerts /><Motion /><LazyMatchNightTheme /><TeamTheme /><LazyCommandPalette /><LazyKeyHelp /><LogoContrast />{ft.includes("fenetre") && <AskHost />}</LangProvider>
         <ScoreFlash />
         <Ambiance />
         <AccountSync />

@@ -1,4 +1,5 @@
 "use client";
+import { askConfirm } from "../lib/ask.js";
 
 // The bot dashboard's activity (the home) and members' files (components/BotPanel.jsx). Written in French, as the
 // server's editors read it.
@@ -369,14 +370,14 @@ export function MembersPage({ guild, busy, call, start = "" }) {
               <button type="button" className={"btn small" + (act.kind === "kick" ? " pri" : "")} onClick={() => setAct({ ...act, kind: act.kind === "kick" ? "" : "kick" })}>👢 Expulser</button>
               <button type="button" className={"btn small danger" + (act.kind === "ban" ? " pri" : "")} onClick={() => setAct({ ...act, kind: act.kind === "ban" ? "" : "ban" })}>🔨 Bannir</button>
               {m && m.timeout && Date.parse(m.timeout) > Date.now() && (
-                <button type="button" className="btn small" disabled={busy} onClick={() => { if (window.confirm("Lever l'exclusion de ce membre ? C'est fait tout de suite sur Discord.")) call({ action: "member-sanction", guild, id: f.id, kind: "untimeout" }, () => find(f.id)); }}>🔊 Lever l&apos;exclusion</button>
+                <button type="button" className="btn small" disabled={busy} onClick={async () => { if (await askConfirm("Lever l'exclusion de ce membre ? C'est fait tout de suite sur Discord.")) call({ action: "member-sanction", guild, id: f.id, kind: "untimeout" }, () => find(f.id)); }}>🔊 Lever l&apos;exclusion</button>
               )}
             </div>
             {act.kind && (
-              <form className="bmactform" data-nodirty="" onSubmit={(e) => {
+              <form className="bmactform" data-nodirty="" onSubmit={async (e) => {
                 e.preventDefault();
                 const label = { warn: "Avertir ce membre", timeout: `Exclure ce membre (${act.duration})`, kick: "Expulser ce membre du serveur", ban: "Bannir ce membre du serveur" }[act.kind];
-                if (window.confirm(`${label} ? C'est fait tout de suite sur Discord, et le membre reçoit un message privé.`)) call({ action: "member-sanction", guild, id: f.id, kind: act.kind, reason: act.reason, duration: act.duration, deleteDays: act.deleteDays }, () => { setAct({ kind: "", reason: "", duration: "1h", deleteDays: 0 }); find(f.id); });
+                if (await askConfirm(`${label} ? C'est fait tout de suite sur Discord, et le membre reçoit un message privé.`, { danger: true })) call({ action: "member-sanction", guild, id: f.id, kind: act.kind, reason: act.reason, duration: act.duration, deleteDays: act.deleteDays }, () => { setAct({ kind: "", reason: "", duration: "1h", deleteDays: 0 }); find(f.id); });
               }}>
                 {act.kind === "timeout" && (
                   <label className="f">Durée

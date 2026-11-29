@@ -1,4 +1,5 @@
 "use client";
+import { askConfirm } from "../lib/ask.js";
 
 // The Discord bot's dashboard, in the editor's home. The home shows the bot's state (online, latency, server, members),
 // shortcuts, and one card per module (switch, what it does, its state, "Configurer"); each module has its own page, and
@@ -424,7 +425,7 @@ export default function BotPanel({ full = false }) {
                         let backup = null;
                         try { backup = JSON.parse(await file.text()); } catch { setMsg({ ok: false, text: "Ce fichier n'est pas lisible." }); return; }
                         if (!backup || backup.kind !== "vct-bot-backup") { setMsg({ ok: false, text: "Ce fichier n'est pas une sauvegarde des réglages du bot." }); return; }
-                        if (!window.confirm(`Remplacer les réglages actuels par ceux de la sauvegarde du ${new Date(backup.at).toLocaleString("fr-FR")} ?`)) return;
+                        if (!(await askConfirm(`Remplacer les réglages actuels par ceux de la sauvegarde du ${new Date(backup.at).toLocaleString("fr-FR")} ?`, { danger: true }))) return;
                         call({ action: "restore", backup }, (j) => { setD((x) => ({ ...x, server: j.server })); setS({ ...j.settings }); setSaved(JSON.stringify(j.settings)); });
                       }} />
                     </label>

@@ -1,4 +1,5 @@
 "use client";
+import { askConfirm } from "../lib/ask.js";
 
 // The bot dashboard's pages beyond the modules (components/BotPanel.jsx): every command with its rules, the sanctions'
 // table, the tickets with their transcripts, the log with filters. Written in French, as the server's editors read it.
@@ -200,7 +201,7 @@ export function CasesPage({ guild, busy, call, onMember, startQ = "" }) {
           <div className="row">
             <button type="button" className="btn" disabled={busy || !reason.trim()} onClick={() => call({ action: "case-reason", guild, id: cur.id, reason }, load)}>Enregistrer la raison</button>
             {REVOKE[cur.kind] && (cur.kind === "warn" || cur.active) && (
-              <button type="button" className="btn danger" disabled={busy} onClick={() => { if (window.confirm(`${REVOKE[cur.kind]} (cas #${cur.id}) ? C'est fait tout de suite sur Discord.`)) call({ action: "case-revoke", guild, id: cur.id }, () => { setSel(null); load(); }); }}>{REVOKE[cur.kind]}</button>
+              <button type="button" className="btn danger" disabled={busy} onClick={async () => { if (await askConfirm(`${REVOKE[cur.kind]} (cas #${cur.id}) ? C'est fait tout de suite sur Discord.`, { danger: true })) call({ action: "case-revoke", guild, id: cur.id }, () => { setSel(null); load(); }); }}>{REVOKE[cur.kind]}</button>
             )}
           </div>
           <p className="hint">La raison de la révocation va dans le journal d&apos;audit de Discord, le journal du bot et le salon du journal.</p>

@@ -1,4 +1,5 @@
 "use client";
+import { askConfirm } from "../lib/ask.js";
 
 import ServerPanel from "./ServerPanel.jsx";
 import { ForgottenLive, LiveNoStream, VlrStatus } from "./EditorFollow.jsx";
@@ -354,7 +355,7 @@ function ApercuPanel({ main, call, onDone }) {
   };
   // every new thing still in preview, one after the other (each like its own button)
   const openAll = async () => {
-    if (!window.confirm(tr("Open the {n} new things still in preview to everyone?", { n: waiting }))) return;
+    if (!(await askConfirm(tr("Open the {n} new things still in preview to everyone?", { n: waiting })))) return;
     let n = 0;
     for (const x of list.filter((y) => !y.public)) {
       try { await call("/api/apercu", { name: x.name, public: true }); n += 1; setList((l) => l.map((y) => (y.name === x.name ? { ...y, public: true } : y))); } catch { /* the others still */ }
@@ -414,7 +415,7 @@ function Journal({ admin, call, onDone }) {
   const people = [...new Set(admin.history.map((h) => h.who || tr("Main account")))];
   const shown = admin.history.filter((h) => (!who || (h.who || tr("Main account")) === who) && (!q || h.message.toLowerCase().includes(q.toLowerCase())));
   const back = async (s, i) => {
-    if (!window.confirm(tr("Undo this change and the {n} made after it?", { n: i }))) return;
+    if (!(await askConfirm(tr("Undo this change and the {n} made after it?", { n: i }), { danger: true }))) return;
     try { const j = await call("/api/undo", { step: s.step }); onDone(tr.server(j.message)); window.location.reload(); } catch (e) { onDone(tr.server(e.message)); }
   };
   const when = (iso) => new Date(iso).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -847,7 +848,7 @@ function RosterDiffs({ list, call, onDone }) {
   // everything at once: every team and player read again, or every roster that differs following Liquipedia
   const [busy, setBusy] = useState("");
   const all = async (action) => {
-    if (action === "follow" && !window.confirm(tr("Change every roster below to Liquipedia's? It can be undone."))) return;
+    if (action === "follow" && !(await askConfirm(tr("Change every roster below to Liquipedia's? It can be undone.")))) return;
     setErr(""); setBusy(action);
     try {
       const j = await call("/api/lp-refresh", { action });
