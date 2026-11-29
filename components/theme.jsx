@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { pushAccount } from "./account.js";
 import { applyTheme, currentTheme } from "../lib/theme.js";
 import { useT } from "./lang.jsx";
-import { PALETTE_KEY } from "../lib/headscripts.js";
+import { BGFX_KEY, PALETTE_KEY } from "../lib/headscripts.js";
 import { PALETTES } from "../lib/palettes.js";
 
 const Sun = () => (
@@ -27,6 +27,9 @@ const Auto = () => (
   </svg>
 );
 
+// the animated backgrounds (globals.css, html[data-bgfx]): [key, name]
+const BGFX = [["", "Plain"], ["aurore", "Aurora"], ["grille", "Grid"], ["particules", "Particles"], ["vagues", "Waves"]];
+
 const MODES = [["auto", "Auto", Auto], ["light", "Light", Sun], ["dark", "Dark", Moon]];
 
 /** The theme: Auto (the phone or computer decides), Light or Dark. A small menu of three choices, kept on this device. */
@@ -35,10 +38,11 @@ export function ThemeSwitch() {
   const [mode, setMode] = useState("auto"); // known only in the browser
   const [open, setOpen] = useState(false);
   const [pal, setPal] = useState("");
+  const [fx, setFx] = useState("");
   const box = useRef(null);
 
   useEffect(() => {
-    const sync = () => { setMode(currentTheme()); setPal(document.documentElement.dataset.palette || ""); };
+    const sync = () => { setMode(currentTheme()); setPal(document.documentElement.dataset.palette || ""); setFx(document.documentElement.dataset.bgfx || ""); };
     sync();
     window.addEventListener("vct-theme", sync);
     return () => window.removeEventListener("vct-theme", sync);
@@ -70,6 +74,13 @@ export function ThemeSwitch() {
     try { if (k) localStorage.setItem(PALETTE_KEY, k); else localStorage.removeItem(PALETTE_KEY); localStorage.removeItem("vct-accent"); } catch { /* private mode */ }
   };
 
+  const pickFx = (k) => {
+    const d = document.documentElement;
+    setFx(k);
+    if (k) d.dataset.bgfx = k; else delete d.dataset.bgfx;
+    try { if (k) localStorage.setItem(BGFX_KEY, k); else localStorage.removeItem(BGFX_KEY); } catch { /* private mode */ }
+  };
+
   const [, name, Icon] = MODES.find((x) => x[0] === mode) || MODES[0];
   const label = `${tr("Theme")} : ${tr(name)}`;
   return (
@@ -97,6 +108,14 @@ export function ThemeSwitch() {
               {PALETTES.map(([k, n, bg, ac]) => (
                 <button key={k || "slate"} type="button" role="menuitemradio" aria-checked={pal === k} aria-label={tr(n)} title={tr(n)} className={"paldot" + (pal === k ? " on" : "")}
                   style={{ background: `linear-gradient(135deg, ${bg} 0 55%, ${ac} 55%)` }} onClick={() => pickPal(k)} />
+              ))}
+            </div>
+          </div>
+          <div className="palettes bgfxs" role="group" aria-label={tr("Animated background")}>
+            <small>{tr("Animated background")}</small>
+            <div>
+              {BGFX.map(([k, n]) => (
+                <button key={k || "plain"} type="button" role="menuitemradio" aria-checked={fx === k} className={"fxchip" + (fx === k ? " on" : "")} onClick={() => pickFx(k)}>{tr(n)}</button>
               ))}
             </div>
           </div>

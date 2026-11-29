@@ -3187,8 +3187,10 @@ html[data-matchnight="1"] .topbar { box-shadow: 0 2px 0 0 color-mix(in srgb, #ff
 }
 
 /* the loading bar between pages */
-.navbar22 { position: fixed; top: 0; left: 0; height: 3px; width: 0; z-index: 9999; pointer-events: none; background: linear-gradient(90deg, var(--lime), #ff4655); box-shadow: 0 0 10px var(--lime); opacity: 0; }
-.navbar22.go { opacity: 1; animation: nav22 8s cubic-bezier(.1,.7,.2,1) forwards; }
+/* neon, in the palette's colour (--lime), with a white shine running along it */
+.navbar22 { position: fixed; top: 0; left: 0; height: 4px; width: 0; z-index: 9999; pointer-events: none; background: linear-gradient(90deg, var(--lime), #fff 50%, var(--lime)) 0 0 / 200% 100%, var(--lime); box-shadow: 0 0 16px var(--lime), 0 2px 26px color-mix(in srgb, var(--lime) 55%, transparent); border-radius: 0 4px 4px 0; opacity: 0; }
+.navbar22.go { opacity: 1; animation: nav22 8s cubic-bezier(.1,.7,.2,1) forwards, navshine 1.2s linear infinite; }
+@keyframes navshine { to { background-position: -200% 0, 0 0; } }
 .navbar22.done { width: 100%; opacity: 0; transition: opacity .35s ease .15s; }
 @keyframes nav22 { 0% { width: 0; } 10% { width: 35%; } 40% { width: 70%; } 100% { width: 92%; } }
 
@@ -4680,3 +4682,22 @@ html[data-ft~="agtable"] .agviews.astable .agcardsonly { display: none; }
 /* in light, the numbers drawn in a darker lime take the palette's colour, darkened the same way */
 html[data-palette][data-theme="light"] :is(.pcardnums b, .nextunit b, .mcl.w .mcs, .mtab.on, .fmnum) { color: var(--lime-text); }
 html[data-palette][data-theme="light"] .evstate.live { background: var(--lime-text); }
+
+/* The animated background, chosen in the theme menu (html[data-bgfx]): a layer fixed behind the page, in the palette's colours,
+   slow and soft; none for those who asked their device for less motion (the rule on prefers-reduced-motion stops it) */
+.thememenu .bgfxs > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.thememenu .bgfxs button.fxchip { display: inline-flex; min-height: 30px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; }
+.thememenu .bgfxs button.fxchip.on { border-color: var(--lime); box-shadow: none; background: color-mix(in srgb, var(--lime) 18%, transparent); }
+.thememenu .bgfxs button.fxchip.on span::after, .thememenu .bgfxs button.fxchip::after { content: none; }
+html[data-bgfx] { background: var(--bg); }
+html[data-bgfx] body { background: transparent; }
+html[data-bgfx]::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+html[data-bgfx="aurore"]::before { background: radial-gradient(50vmax 40vmax at 15% 5%, color-mix(in srgb, var(--lime) 34%, transparent), transparent 70%), radial-gradient(55vmax 45vmax at 90% 95%, color-mix(in srgb, var(--live, #ff4655) 30%, transparent), transparent 70%); background-size: 140% 140%; animation: fxaur 16s ease-in-out infinite alternate; }
+@keyframes fxaur { to { background-position: 100% 100%; } }
+html[data-bgfx="grille"]::before { background-image: linear-gradient(color-mix(in srgb, var(--lime) 22%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--lime) 22%, transparent) 1px, transparent 1px); background-size: 48px 48px; animation: fxgrid 6s linear infinite; -webkit-mask-image: radial-gradient(ellipse at 50% 100%, #000 20%, transparent 75%); mask-image: radial-gradient(ellipse at 50% 100%, #000 20%, transparent 75%); }
+@keyframes fxgrid { to { background-position: 0 48px, 48px 0; } }
+html[data-bgfx="particules"]::before { background-image: radial-gradient(2px 2px at 20px 30px, var(--lime), transparent), radial-gradient(2px 2px at 140px 120px, #fff, transparent), radial-gradient(1.5px 1.5px at 260px 60px, var(--lime), transparent), radial-gradient(2px 2px at 330px 210px, var(--live, #ff4655), transparent), radial-gradient(1.5px 1.5px at 90px 260px, #fff, transparent); background-size: 380px 300px; opacity: .6; animation: fxrise 30s linear infinite; }
+@keyframes fxrise { to { background-position: 0 -600px; } }
+html[data-bgfx="vagues"]::before { background: linear-gradient(120deg, transparent 0 30%, color-mix(in srgb, var(--lime) 22%, transparent) 45%, transparent 60%), linear-gradient(300deg, transparent 0 35%, color-mix(in srgb, var(--live, #ff4655) 22%, transparent) 50%, transparent 65%); background-size: 300% 300%; animation: fxwave 14s ease-in-out infinite alternate; }
+@keyframes fxwave { to { background-position: 100% 50%, 0% 50%; } }
+html[data-theme="light"][data-bgfx="particules"]::before { opacity: .9; }
