@@ -9,6 +9,7 @@ import { botMessages, isFinalRound, pinnedEmbed } from "../lib/botnotify.js";
 import { savePrediction, savePredictionFor } from "../lib/community.js";
 import { groupMessages } from "../lib/discord.js";
 import { botCtx, cmd } from "./botctx.mjs";
+import { botKvSet } from "../lib/botkv.js";
 
 const T = "e".repeat(40);
 
@@ -187,7 +188,7 @@ test("round 4: live message, polls, guessing game, server users, fans' roles", a
   x.noteGuildUser(db, "g1", "u1");
   x.noteGuildUser(db, "g1", "u1");
   assert.deepEqual(x.guildUsers(db, "g1"), ["u1"]);
-  db.prepare("INSERT INTO kv (key, value) VALUES ('bot_roles', ?)").run(JSON.stringify({ g1: { "team-1": "555" } }));
+  botKvSet(db, "bot_roles", { g1: { "team-1": "555" } });
   assert.deepEqual(x.fanRolesFor(db, "g1", ["team-1", "team-2"]), ["555"]);
 });
 

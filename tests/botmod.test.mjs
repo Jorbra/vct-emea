@@ -1,5 +1,6 @@
 // The bot's server commands (lib/botmod.js): permissions, role order, and what is asked of Discord, with a pretend Discord.
 import test from "node:test";
+import { botKvSet } from "../lib/botkv.js";
 import assert from "node:assert/strict";
 import { getDb } from "../lib/db.js";
 import { MOD_COMMANDS, P, canActOn, canGiveRole, closeTicket, hasPerm, openTicket, purgeable, runModCommand, ticketName, topPosition } from "../lib/botmod.js";
@@ -152,7 +153,7 @@ test("English names: a command turned off under its former French name stays off
   for (const fr of Object.keys(RENAMED)) assert.ok(!COMMANDS.some((c) => c.name === fr), `${fr} is gone`);
   for (const en of Object.values(RENAMED)) assert.ok([...MOD_NAMES, ...MOD2_NAMES].includes(en) && BOT_COMMANDS.includes(en), en);
   const db = getDb();
-  db.prepare("INSERT INTO kv (key, value) VALUES ('bot_settings', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value").run(JSON.stringify({ disabled: ["bannir", "sondage", "score"] }));
+  botKvSet(db, "bot_settings", { disabled: ["bannir", "sondage", "score"] });
   assert.deepEqual(botSettings(db).disabled.sort(), ["ban", "poll", "score"]);
   // the site's own commands keep their French names
   for (const fr of ["suivre", "rappel", "pronostic", "classement", "calendrier"]) assert.ok(COMMANDS.some((c) => c.name === fr), fr);

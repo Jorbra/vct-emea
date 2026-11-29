@@ -29,6 +29,7 @@ function commandCategories() {
 import { EVENT_NAMES } from "../../../lib/paths.js";
 import { badRequest, currentStaff, readBody, reply, unauthorised } from "../../../lib/session.js";
 import { dropStaff, listStaff, readAccess, saveAccess } from "../../../lib/staffaccess.js";
+import { botKvGet, botKvSet } from "../../../lib/botkv.js";
 
 export const dynamic = "force-dynamic";
 
@@ -356,7 +357,7 @@ ${text}`, allowed_mentions: { parse: [] } });
   if (b.action === "pin-now") {
     if (!botReady()) return NextResponse.json({ error: "The bot's token is not set on Vercel (DISCORD_BOT_TOKEN)." }, { status: 409 });
     globalThis.__botPinAt = 0;
-    db.prepare("UPDATE kv SET value = json_set(value, '$.hash', '') WHERE key = 'bot_pin'").run();
+    { const p = botKvGet(db, "bot_pin", null); if (p && typeof p === "object") botKvSet(db, "bot_pin", { ...p, hash: "" }); }
     try {
       const done = await updatePinned(db, getState(db));
       return NextResponse.json({ ok: true, message: done ? "Pinned message updated." : "Choose the pinned message's channel first." });

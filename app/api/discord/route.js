@@ -41,6 +41,7 @@ import { botServer, postLog } from "../../../lib/botserver.js";
 import { discord, postFile } from "../../../lib/botapi.js";
 import { logBot } from "../../../lib/botstore.js";
 import { checkRule, dress, expandInteraction, moduleRefusal, templateSuggestions } from "../../../lib/botdash.js";
+import { botKvGet, botKvSet } from "../../../lib/botkv.js";
 
 // the delays between two uses of a command (the editor's rules), in memory: "command:user" → last use
 const cooldowns = (globalThis.__botCooldowns ||= new Map());
@@ -409,11 +410,9 @@ async function handle(req, box) {
     const lines = Object.entries(team.slots).map(([role, s]) => `**${(bySlug.get(s.slug) || { name: s.slug }).name}** (${role}) · ${teamPoints({ slots: { x: s }, past: [] }, points)} pts`);
     return ephemeral({ embeds: [{ title: L("Ton équipe fantasy", "Your fantasy team"), url: `${ctx.site}/fantasy`, color: 0xc9f03c, description: lines.join("\n"), fields: [{ name: L("Cette semaine", "This week"), value: `${teamPoints(team, points, weekStart(now))} pts`, inline: true }, { name: L("Saison", "Season"), value: `${teamPoints(team, points)} pts${k >= 0 ? ` · #${k + 1}/${all.length}` : ""}`, inline: true }] }] });
   }
-  if (name === "rappelprono") {
-    const { kvGet, kvSet } = await import("../../../lib/round6.js");
-    const list = kvGet(db, "bot_prono_dm", []);
+  if (name === "rappelprono") {    const list = botKvGet(db, "bot_prono_dm", []);
     const on = !list.includes(user.id);
-    kvSet(db, "bot_prono_dm", on ? [...list, user.id].slice(-5000) : list.filter((u) => u !== user.id));
+    botKvSet(db, "bot_prono_dm", on ? [...list, user.id].slice(-5000) : list.filter((u) => u !== user.id));
     return ephemeral({ content: on ? L("🔔 C'est noté : je t'enverrai un message privé quand des matchs arrivent dans les 3 heures et que tu ne les as pas pronostiqués. Refais `/rappelprono` pour arrêter.", "🔔 Noted: I'll DM you when matches start within 3 hours and you haven't predicted them. Run `/rappelprono` again to stop.") : L("🔕 Rappels de pronostic arrêtés.", "🔕 Prediction reminders stopped.") });
   }
   // the editor opened from Discord (lib/staffaccess.js): a link for this member alone, if one of their roles opens it

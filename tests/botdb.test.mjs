@@ -20,6 +20,8 @@ test("a statement goes to the bot's database by its table's name, never by a tex
     "CREATE TABLE IF NOT EXISTS bot_users (hash TEXT PRIMARY KEY)",
     "CREATE INDEX IF NOT EXISTS bot_sanctions_user ON bot_sanctions (guild, user)",
     "SELECT COUNT(*) AS n FROM \"bot_follows\"",
+    "PRAGMA table_info(bot_tickets)",
+    "ALTER TABLE bot_tickets ADD COLUMN rating TEXT NOT NULL DEFAULT ''",
   ]) assert.equal(isBotSql(sql), true, sql);
   for (const sql of [
     "SELECT value FROM kv WHERE key = 'bot_settings'",
@@ -88,4 +90,40 @@ test("a copy of the database takes the bot's tables from the bot's database", ()
   assert.equal(out.prepare("SELECT 1 FROM sqlite_master WHERE name = 'bot_moved'").get(), undefined);
   out.close();
   try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* Windows may still hold the file */ }
+});
+
+test("the bot's keys go to bot_kv, then its old tables and keys leave the site's database, after a copy of it, unseen by undo", () => {
+  const site = mem();
+  site.exec(`CREATE TABLE kv (key TEXT PRIMARY KEY, value TEXT NOT NULL); CREATE TABLE bot_log (text TEXT); CREATE TABLE teams (slug TEXT);
+    CREATE TABLE undostate (step INTEGER, off INTEGER); INSERT INTO undostate VALUES (7, 0);
+    CREATE TABLE undolog (step INTEGER, sql TEXT);
+    CREATE TRIGGER undo_kv_del AFTER DELETE ON kv WHEN (SELECT off FROM undostate) = 0 BEGIN INSERT INTO undolog SELECT step, 'x' FROM undostate; END;`);
+  site.prepare("INSERT INTO kv (key, value) VALUES ('bot_settings', '{\"lang\":\"fr\"}'), ('apercu:podium', '\"public\"')").run();
+  site.prepare("INSERT INTO bot_log (text) VALUES ('a')").run();
+  const bot = mem();
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "botdb-"));
+  const backup = path.join(dir, "sauvegardes", "vct-avant.db");
+  splitBot(site, bot, { backup });
+  assert.ok(fs.existsSync(backup), "a copy of the site's database first");
+  assert.equal(bot.prepare("SELECT value FROM bot_kv WHERE key = 'bot_settings'").get().value, '{"lang":"fr"}');
+  const raw = (sql) => site.botDb && Object.getPrototypeOf(site).prepare.call(site, sql);
+  assert.equal(raw("SELECT 1 FROM sqlite_master WHERE name = 'bot_log'").get(), undefined, "the old table is gone from the site's database");
+  assert.equal(raw("SELECT COUNT(*) AS n FROM kv WHERE key LIKE 'bot%'").get().n, 0);
+  assert.ok(raw("SELECT 1 FROM kv WHERE key = 'apercu:podium'").get(), "the site's own keys stay");
+  assert.equal(raw("SELECT COUNT(*) AS n FROM undolog").get().n, 0, "not an editor's change");
+  assert.equal(raw("SELECT off FROM undostate").get().off, 0, "undo back on");
+  assert.equal(site.prepare("SELECT text FROM bot_log").get().text, "a", "still read through the site's connection");
+  try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* Windows may still hold the file */ }
+});
+
+test("nothing leaves the site's database while one of the bot's tables or keys is not in the bot's", async () => {
+  const { dropSiteCopies } = await import("../lib/botdb.js");
+  const site = mem();
+  site.exec("CREATE TABLE kv (key TEXT PRIMARY KEY, value TEXT NOT NULL); CREATE TABLE bot_log (text TEXT)");
+  site.prepare("INSERT INTO kv (key, value) VALUES ('bot_pin', '{}')").run();
+  const bot = mem();
+  moveBotTables(site, bot);
+  assert.equal(dropSiteCopies(site, bot), null, "bot_pin is not in bot_kv yet");
+  assert.ok(site.prepare("SELECT 1 FROM sqlite_master WHERE name = 'bot_log'").get());
+  assert.ok(site.prepare("SELECT 1 FROM kv WHERE key = 'bot_pin'").get());
 });
