@@ -1586,9 +1586,9 @@ h3, .evtitle, .tname, .nexttitle, .recapteam h3, .pickem h3, .motm h3, .comments
 .qbracket.finding .qbox:not(.lit) { opacity: .35; transition: opacity .15s; }
 
 /* ===== redesign: the arena ===== */
-/* palette: deeper blue-black, lime for numbers and actions, red for live */
+/* palette: a soft slate (not too dark), lime for numbers and actions, red for live */
 :root, :root[data-theme="dark"] {
-  --bg: #0c0e13; --surface: #151821; --surface-2: #1d212c; --line: #262b38; --muted: #8b8f99; --live: #ff4655;
+  --bg: #1d222d; --surface: #262c39; --surface-2: #303746; --line: #3d4555; --fg: #f1f1ef; --muted: #a9aeb9; --live: #ff4655;
 }
 :root[data-theme="light"] { --live: #d6303a; }
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --live: #d6303a; } }
