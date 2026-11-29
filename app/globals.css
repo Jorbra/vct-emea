@@ -4594,3 +4594,46 @@ html:not([data-ft~="podium"]) .ft-podium { display: none !important; }
 .mcsc { font-variant-numeric: tabular-nums; color: var(--muted); }
 .mcsc b { font-weight: 700; color: var(--fg); }
 .mcsc b.won { color: var(--lime-text, var(--lime)); }
+
+/* ---- the table of agents and their abilities (preview « agtable ») */
+html:not([data-ft~="agtable"]) .ft-agtable { display: none !important; }
+html[data-ft~="agtable"] .agviews.astable .agcardsonly { display: none; }
+.viewpick { display: inline-flex; gap: 4px; padding: 3px; margin: 6px 0 2px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+.viewpick button { padding: 6px 14px; border: 0; border-radius: 999px; background: none; color: var(--fg); font-weight: 700; cursor: pointer; }
+.viewpick button.on { background: var(--lime); color: var(--lime-ink, #111); }
+.agtablewrap { margin: 14px 0; overflow-x: auto; }
+.agtable { width: 100%; min-width: 980px; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+.agtable thead th { position: sticky; top: 0; z-index: 1; padding: 8px 10px; text-align: left; font-size: 12px; font-weight: 700; color: var(--muted); background: var(--bg); border-bottom: 1px solid var(--line); white-space: nowrap; }
+.agtable kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; border: 1px solid var(--line); border-radius: 5px; font: 700 11px/1 var(--font-barlow, inherit); color: var(--fg); background: var(--surface); }
+.agtable tbody tr > * { padding: 10px; vertical-align: top; border-bottom: 1px solid var(--line); }
+.agtable tbody tr { background: linear-gradient(90deg, color-mix(in srgb, var(--agc) 14%, transparent), transparent 30%); }
+.agtable tbody tr:hover { background: linear-gradient(90deg, color-mix(in srgb, var(--agc) 24%, transparent), transparent 45%); }
+.agtwho { width: 150px; text-align: left; font-weight: 400; }
+.agtwho a { display: flex; align-items: center; gap: 10px; color: var(--fg); text-decoration: none; }
+.agtwho img { width: 40px; height: 40px; flex: none; border-radius: 8px; background: color-mix(in srgb, var(--agc) 35%, var(--surface)); }
+.agtwho span { display: grid; gap: 1px; }
+.agtwho b { font-size: 15px; }
+.agtwho small { color: var(--muted); font-size: 12px; }
+.agtwho a:hover b { color: var(--agc); }
+.agtab { width: 18%; }
+.agtabhead { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.agtabhead img { width: 30px; height: 30px; flex: none; padding: 4px; border-radius: 7px; background: #1b2129; box-sizing: border-box; }
+.agtabhead b { font-size: 13px; line-height: 1.2; }
+.agtab.ult .agtabhead kbd { border-color: var(--agc); color: var(--agc); }
+.agtabtext { display: block; color: var(--muted); line-height: 1.4; }
+.agtab.none { color: var(--muted); }
+.agtnums { width: 150px; }
+.agtnums > span { display: block; color: var(--muted); }
+.agtnums > span b { color: var(--fg); }
+.agtmaps { display: flex !important; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.agtmaps a { padding: 2px 7px; border: 1px solid var(--line); border-radius: 999px; color: var(--fg); text-decoration: none; font-size: 12px; }
+.agtmaps a small { color: var(--muted); }
+@media (max-width: 760px) {
+  .agtable { min-width: 0; }
+  .agtable thead { display: none; }
+  .agtable, .agtable tbody, .agtable tr { display: block; }
+  .agtable tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 12px 4px; border-bottom: 1px solid var(--line); }
+  .agtable tbody tr > * { display: block; width: auto; padding: 0; border: 0; }
+  .agtwho, .agtnums { grid-column: 1 / -1; }
+  .agtnums > span { display: inline; margin-right: 10px; }
+}

@@ -176,6 +176,69 @@ function Agent({ a }) {
 }
 export const AgentPage = (p) => <LangProvider lang={p.lang}><Agent {...p} /></LangProvider>;
 
+// ---- every agent's abilities in one table (preview « agtable »)
+
+/** Each agent on a row: its role, its four abilities (icon, key, name, what it does in a sentence) and the site's numbers. */
+function AgentTable({ list, role, sort }) {
+  const tr = useT();
+  const fr = tr.lang === "fr";
+  const rows = (role ? list.filter((a) => a.role === role) : list).slice().sort(
+    sort === "win" ? (x, y) => (y.pct ?? -1) - (x.pct ?? -1) || y.picks - x.picks
+      : sort === "name" ? (x, y) => x.name.localeCompare(y.name)
+        : (x, y) => y.picks - x.picks || x.name.localeCompare(y.name));
+  if (!rows.length) return <EmptyState text={tr("No agent.")} />;
+  return (
+    <div className="agtablewrap">
+      <table className="agtable">
+        <thead>
+          <tr>
+            <th scope="col">{tr("Agent")}</th>
+            {["C", "Q", "E", "X"].map((k) => <th key={k} scope="col" className="agtabil"><kbd>{k}</kbd>{k === "X" ? ` ${tr("Ultimate")}` : ""}</th>)}
+            <th scope="col" className="agtnums">{tr("On the site's events")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((a) => (
+            <tr key={a.key} style={{ "--agc": a.color || "var(--lime)" }}>
+              <th scope="row" className="agtwho">
+                <a href={`/agent/${a.key}`}>
+                  {a.icon ? <img src={a.icon} alt="" width="40" height="40" loading="lazy" /> : null}
+                  <span><b>{a.name}</b><small>{a.role ? tr(ROLE[a.role] || a.role) : ""}</small></span>
+                </a>
+              </th>
+              {["Grenade", "Ability1", "Ability2", "Ultimate"].map((slot) => {
+                const x = a.abilities.find((y) => y.slot === slot);
+                if (!x) return <td key={slot} className="agtab none">–</td>;
+                const t = (fr ? x.fr : x.en) || x.en;
+                return (
+                  <td key={slot} className={"agtab" + (slot === "Ultimate" ? " ult" : "")}>
+                    <span className="agtabhead">
+                      {x.icon ? <img src={x.icon} alt="" width="28" height="28" loading="lazy" /> : null}
+                      <kbd>{KEYS[slot]}</kbd>
+                      <b>{t.name}</b>
+                    </span>
+                    <span className="agtabtext">{t.short}</span>
+                  </td>
+                );
+              })}
+              <td className="agtnums">
+                {a.picks ? (
+                  <>
+                    <span><b>{a.share}%</b> {tr("of the teams")}</span>
+                    {a.pct != null && <span><b>{a.pct}%</b> {tr("maps won")}</span>}
+                    {a.maps.length > 0 && <span className="agtmaps">{a.maps.map((m) => <a key={m.map} href={`/map/${encodeURIComponent(m.map.toLowerCase())}`}>{m.map} <small>{m.pct}%</small></a>)}</span>}
+                  </>
+                ) : <span className="muted">{tr("Not played yet")}</span>}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="hint">{tr("Abilities in short: the whole text is on each agent's page. Source: valorant-api.com, read again every day.")}</p>
+    </div>
+  );
+}
+
 // ---- every agent
 
 /** A card's two pictures: the one shown and the one on hover. */
@@ -185,12 +248,15 @@ const cardPics = (a, look) => {
   return { ...(main ? { "--agimg": `url(${main})` } : {}), ...(other ? { "--agpose": `url(${other})` } : {}) };
 };
 
-function Agents({ list, leaders = {} }) {
+function Agents({ list, leaders = {}, kit = [], view: firstView = "cards" }) {
   const tr = useT();
   // a role to show only its agents
   const [role, setRole] = useState("");
-  const roles = [...new Set(list.map((x) => x.role).filter(Boolean))];
+  const roles = [...new Set([...list, ...kit].map((x) => x.role).filter(Boolean))];
   const [sort, setSort] = useState("picks");
+  // the cards or the table of abilities (preview « agtable »), kept in the address so it can be shared
+  const [view, setViewState] = useState(firstView === "table" ? "table" : "cards");
+  const setView = (v) => { setViewState(v); try { const u = new URL(location.href); if (v === "table") u.searchParams.set("vue", "competences"); else u.searchParams.delete("vue"); history.replaceState(null, "", u); } catch { /* address unchanged */ } };
   // the cards' picture: the classic portrait or the Mastery I pose (the other one shows on hover), remembered on this device
   const [look, setLookState] = useState("classic");
   useEffect(() => { try { if (localStorage.getItem("vct-agent-look") === "pose") setLookState("pose"); } catch { /* not remembered */ } }, []);
@@ -200,27 +266,40 @@ function Agents({ list, leaders = {} }) {
     <div className="wrap teampage">
       <Top title={tr("Agents")} />
       <p className="note">{tr("The agents played on the site's events, most picked first.")} <a className="btn" href="/agent/duel">⚔️ {tr("Compare two agents")}</a></p>
-      {list.length === 0 ? <EmptyState text={tr("Not played on the site's events yet.")} /> : (
-        <>
+      {list.length === 0 && !kit.length ? <EmptyState text={tr("Not played on the site's events yet.")} /> : (
+        <div className={"agviews" + (view === "table" ? " astable" : "")}>
+        {kit.length > 0 && (
+          <div className="viewpick ft-agtable" role="group" aria-label={tr("View")}>
+            <button type="button" className={view === "cards" ? "on" : ""} aria-pressed={view === "cards"} onClick={() => setView("cards")}>🃏 {tr("Cards")}</button>
+            <button type="button" className={view === "table" ? "on" : ""} aria-pressed={view === "table"} onClick={() => setView("table")}>⚡ {tr("All the abilities")}</button>
+          </div>
+        )}
         <div className="chips rolechips" role="group" aria-label={tr("Role")}>
           <button type="button" className={role ? "" : "on"} aria-pressed={!role} onClick={() => setRole("")}>{tr("All")}</button>
           {roles.map((r) => <button key={r} type="button" className={role === r ? "on" : ""} aria-pressed={role === r} onClick={() => setRole(r)}>{tr(r)}</button>)}
-          <div className="lookpick inline" role="group" aria-label={tr("Picture")}>
+          <div className="lookpick inline agcardsonly" role="group" aria-label={tr("Picture")}>
             <button type="button" className={look === "classic" ? "on" : ""} aria-pressed={look === "classic"} onClick={() => setLook("classic")}>{tr("Classic")}</button>
             <button type="button" className={look === "pose" ? "on" : ""} aria-pressed={look === "pose"} onClick={() => setLook("pose")}>{tr("Mastery I")}</button>
           </div>
           <SortPick value={sort} onChange={setSort} items={[["picks", tr("Most picked")], ["win", tr("Best win rate")], ["name", tr("A to Z")]]} />
         </div>
-        <RoleShare list={list} />
-        <RoleLeaders roles={leaders} />
-        <div className="aggrid">{shown.map((a) => (
-          <a key={a.key} href={`/agent/${a.key}`} className={"agcard" + (a.pose ? " haspose" : "") + (look === "pose" && a.pose ? " posed" : "")} style={{ "--agc": a.color || "var(--lime)", ...cardPics(a, look) }}>
-            <b>{a.name}</b>
-            <small>{a.role ? tr(ROLE[a.role] || a.role) : ""}</small>
-            <span>{a.share}% {tr("of the teams")} · {a.pct}% {tr("won")}</span>
-          </a>
-        ))}</div>
-        </>
+        {kit.length > 0 && view === "table" && <div className="ft-agtable agtableview"><AgentTable list={kit} role={role} sort={sort} /></div>}
+        <div className="agcardsonly">
+          {list.length === 0 ? <EmptyState text={tr("Not played on the site's events yet.")} /> : (
+            <>
+            <RoleShare list={list} />
+            <RoleLeaders roles={leaders} />
+            <div className="aggrid">{shown.map((a) => (
+              <a key={a.key} href={`/agent/${a.key}`} className={"agcard" + (a.pose ? " haspose" : "") + (look === "pose" && a.pose ? " posed" : "")} style={{ "--agc": a.color || "var(--lime)", ...cardPics(a, look) }}>
+                <b>{a.name}</b>
+                <small>{a.role ? tr(ROLE[a.role] || a.role) : ""}</small>
+                <span>{a.share}% {tr("of the teams")} · {a.pct}% {tr("won")}</span>
+              </a>
+            ))}</div>
+            </>
+          )}
+        </div>
+        </div>
       )}
     </div>
   );

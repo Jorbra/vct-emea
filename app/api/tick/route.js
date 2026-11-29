@@ -4,6 +4,7 @@ import { announceIfDue } from "../../../lib/notify.js";
 import { syncIfDue } from "../../../lib/toornament.js";
 import { vlrMatchesIfDue } from "../../../lib/vlrmatch.js";
 import { lftIfDue } from "../../../lib/lft.js";
+import { agentKitIfDue } from "../../../lib/agentkit.js";
 import { noteWorked } from "../../../lib/health.js";
 import { sitePlayers } from "../../../lib/playerstats.js";
 import { lpTick, readPlayerInfo, readTeamInfo, siteTeamNames } from "../../../lib/teamfetch.js";
