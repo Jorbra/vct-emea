@@ -76,6 +76,18 @@ export default async function RootLayout({ children }) {
         {WITH_PAGE.includes(lang) && <script dangerouslySetInnerHTML={{ __html: `window.__vctDict=${JSON.stringify({ lang, d: lang === "tr" ? TR_WORDS : AR_WORDS }).replace(/</g, "\\u003c")};` }} />}
       </head>
       <body>
+        {/* the opening animation, shown only when the head script asks for it (html[data-intro], globals.css) */}
+        <div className="intro" aria-hidden="true">
+          <div className="intro-grid" />
+          <div className="intro-glow" />
+          <i className="intro-corner tl" /><i className="intro-corner tr" /><i className="intro-corner bl" /><i className="intro-corner br" />
+          <div className="intro-mid">
+            <img className="intro-logo" src="/brand/emea-icon.png" alt="" width="88" height="88" />
+            <div className="intro-title"><span>VCT</span><span>EMEA</span></div>
+            <div className="intro-line" />
+            <div className="intro-ed">Mode éditeur</div>
+          </div>
+        </div>
         <a className="skip" href="#content">{makeT(lang)("Go to the content")}</a>
         {banner && <LangProvider lang={lang}><SiteBanner banner={banner} /></LangProvider>}
         <LangProvider lang={lang}><LazyLiveTeamBanner /><LazyWelcome teams={welcomeTeams} /></LangProvider>

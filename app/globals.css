@@ -4835,3 +4835,60 @@ html.vt-theme::view-transition-new(root) { animation: vt-circle .6s cubic-bezier
   .sitenav { background: var(--bg); box-shadow: none; clip-path: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .topbar::before { left: -32px; right: -32px; }
 }
+
+/* ——— Animation d'ouverture (app/layout.js) : le site, et l'éditeur ———
+   Montrée seulement quand le script du <head> pose html[data-intro] : une fois par onglet, jamais sur les écrans de
+   stream ni pour qui demande moins d'animations ; un toucher ou une touche la passe. */
+.intro { display: none; }
+html[data-intro] .intro {
+  display: grid; place-items: center; position: fixed; inset: 0; z-index: 10000; overflow: hidden; pointer-events: auto;
+  background: var(--bg); animation: intro-out .55s cubic-bezier(.7, 0, .3, 1) 1.15s both;
+}
+html[data-intro] body { overflow: hidden; }
+.intro-mid { position: relative; display: grid; justify-items: center; gap: 14px; }
+.intro-glow { position: absolute; width: 70vmin; height: 70vmin; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--lime) 34%, transparent), transparent 65%); filter: blur(10px); }
+.intro-logo { width: 88px; height: 88px; filter: drop-shadow(0 0 22px color-mix(in srgb, var(--lime) 70%, transparent)); }
+.intro-title { display: flex; gap: .28em; font: 800 clamp(34px, 9vw, 64px)/1 var(--font-display); letter-spacing: .04em; color: var(--fg); }
+.intro-title span { display: inline-block; }
+.intro-line { width: min(280px, 60vw); height: 3px; border-radius: 3px; background: linear-gradient(90deg, transparent, var(--lime), transparent); box-shadow: 0 0 14px var(--lime); }
+.intro-ed, .intro-grid, .intro-corner { display: none; }
+
+html[data-intro="site"] .intro-glow { animation: intro-glow 1.3s ease-out both; }
+html[data-intro="site"] .intro-logo { animation: intro-logo .75s cubic-bezier(.2, 1.4, .4, 1) both; }
+html[data-intro="site"] .intro-title span { animation: intro-up .5s cubic-bezier(.2, .8, .2, 1) both; }
+html[data-intro="site"] .intro-title span:nth-child(1) { animation-delay: .28s; }
+html[data-intro="site"] .intro-title span:nth-child(2) { animation-delay: .38s; }
+html[data-intro="site"] .intro-line { animation: intro-line .6s cubic-bezier(.4, 0, .2, 1) .5s both; }
+
+/* l'éditeur : une grille qui défile, des coins de cadrage qui se referment, « MODE ÉDITEUR », puis l'écran s'ouvre en deux */
+html[data-intro="editeur"] .intro { background: color-mix(in srgb, var(--bg) 92%, #000); animation: intro-split .6s cubic-bezier(.7, 0, .3, 1) 1.3s both; }
+html[data-intro="editeur"] .intro-grid {
+  display: block; position: absolute; inset: -60px;
+  background-image: linear-gradient(color-mix(in srgb, var(--lime) 16%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--lime) 16%, transparent) 1px, transparent 1px);
+  background-size: 40px 40px; animation: intro-gridmove 1.9s linear both;
+  -webkit-mask-image: radial-gradient(circle, #000 15%, transparent 70%); mask-image: radial-gradient(circle, #000 15%, transparent 70%);
+}
+html[data-intro="editeur"] .intro-corner { display: block; position: absolute; width: 46px; height: 46px; border: 0 solid var(--lime); filter: drop-shadow(0 0 8px var(--lime)); animation: intro-corner .55s cubic-bezier(.2, .8, .2, 1) .1s both; }
+html[data-intro="editeur"] .intro-corner.tl { top: calc(50% - 130px); left: calc(50% - min(240px, 46vw)); border-top-width: 3px; border-left-width: 3px; --cx: -40px; --cy: -40px; }
+html[data-intro="editeur"] .intro-corner.tr { top: calc(50% - 130px); right: calc(50% - min(240px, 46vw)); border-top-width: 3px; border-right-width: 3px; --cx: 40px; --cy: -40px; }
+html[data-intro="editeur"] .intro-corner.bl { bottom: calc(50% - 130px); left: calc(50% - min(240px, 46vw)); border-bottom-width: 3px; border-left-width: 3px; --cx: -40px; --cy: 40px; }
+html[data-intro="editeur"] .intro-corner.br { bottom: calc(50% - 130px); right: calc(50% - min(240px, 46vw)); border-bottom-width: 3px; border-right-width: 3px; --cx: 40px; --cy: 40px; }
+html[data-intro="editeur"] .intro-glow { opacity: .55; }
+html[data-intro="editeur"] .intro-logo { width: 54px; height: 54px; animation: intro-logo .6s cubic-bezier(.2, 1.4, .4, 1) .15s both; }
+html[data-intro="editeur"] .intro-title { font-size: clamp(18px, 4.5vw, 24px); color: var(--muted); animation: intro-up .45s ease .3s both; }
+html[data-intro="editeur"] .intro-line { display: none; }
+html[data-intro="editeur"] .intro-ed {
+  display: block; font: 800 clamp(30px, 8vw, 54px)/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: var(--lime);
+  text-shadow: 0 0 22px color-mix(in srgb, var(--lime) 55%, transparent); animation: intro-type .7s steps(12) .45s both;
+}
+
+@keyframes intro-out { to { opacity: 0; transform: translateY(-6%); visibility: hidden; } }
+@keyframes intro-split { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(50% 0 50% 0); opacity: .6; visibility: hidden; } }
+@keyframes intro-glow { from { transform: scale(.3); opacity: 0; } 60% { opacity: 1; } to { transform: scale(1.1); opacity: .8; } }
+@keyframes intro-logo { from { transform: scale(.4) rotate(-90deg); opacity: 0; filter: blur(8px); } }
+@keyframes intro-up { from { transform: translateY(70%); opacity: 0; } }
+@keyframes intro-line { from { transform: scaleX(0); opacity: 0; } }
+@keyframes intro-gridmove { from { transform: translateY(-40px) scale(1.15); opacity: 0; } 30% { opacity: 1; } }
+@keyframes intro-corner { from { transform: translate(var(--cx), var(--cy)); opacity: 0; } }
+@keyframes intro-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@media print { .intro { display: none !important; } }
