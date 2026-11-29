@@ -4662,3 +4662,9 @@ html[data-ft~="agtable"] .agviews.astable .agcardsonly { display: none; }
   .agtwho { display: flex !important; align-items: center; justify-content: space-between; gap: 8px; }
   .agtmore { margin: 0; }
 }
+/* the game's role icons (Duelist, Initiator, Controller, Sentinel), in the colour of the text */
+.roleico { display: inline-block; width: 1.15em; height: 1.15em; margin-right: .35em; vertical-align: -.2em; background: currentColor; -webkit-mask: var(--ri) center / contain no-repeat; mask: var(--ri) center / contain no-repeat; flex: none; }
+.rolechips button .roleico { width: 1.05em; height: 1.05em; }
+.agtwho small { display: flex; align-items: center; }
+.agtwho span.roleico { display: inline-block; color: var(--agc); }
+.agtrole .roleico { width: 1.3em; height: 1.3em; color: var(--lime); }

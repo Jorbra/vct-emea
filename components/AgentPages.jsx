@@ -180,7 +180,11 @@ export const AgentPage = (p) => <LangProvider lang={p.lang}><Agent {...p} /></La
 
 const SLOTS = ["Grenade", "Ability1", "Ability2", "Ultimate"];
 const ROLE_ORDER = ["Duelist", "Initiator", "Controller", "Sentinel"];
-const ROLE_ICON = { Duelist: "⚔️", Initiator: "🔎", Controller: "🌫️", Sentinel: "🛡️" };
+// the game's role icons (valorant-api.com, light copies in public/va/roles/), drawn in the colour of the text around them
+const ROLE_PIC = { Duelist: "duelist", Initiator: "initiator", Controller: "controller", Sentinel: "sentinel" };
+export function RoleIcon({ role }) {
+  return ROLE_PIC[role] ? <span className="roleico" aria-hidden="true" style={{ "--ri": `url(/va/roles/${ROLE_PIC[role]}.webp)` }} /> : null;
+}
 const fold = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 /** Each agent on a row: its role, its four abilities (icon, key, name, what it does in a sentence; a click shows the whole
@@ -215,7 +219,7 @@ function AgentTable({ list, role, sort }) {
         <th scope="row" className="agtwho">
           <a href={`/agent/${a.key}`}>
             {a.icon ? <img src={a.icon} alt="" width="40" height="40" loading="lazy" /> : null}
-            <span><b>{a.name}</b><small>{a.role ? `${ROLE_ICON[a.role] || ""} ${tr(ROLE[a.role] || a.role)}` : ""}</small></span>
+            <span><b>{a.name}</b><small>{a.role ? <><RoleIcon role={a.role} />{tr(ROLE[a.role] || a.role)}</> : ""}</small></span>
           </a>
           <button type="button" className="agtmore" aria-expanded={!!open[a.key]} onClick={() => toggle(a.key)}>{open[a.key] ? `▴ ${tr("Shorter")}` : `▾ ${tr("Read all")}`}</button>
         </th>
@@ -257,7 +261,7 @@ function AgentTable({ list, role, sort }) {
     if (sort === "role" && a.role !== last) {
       last = a.role;
       const n = rows.filter((x) => x.role === a.role).length;
-      body.push(<tr key={`role-${a.role}`} className="agtrole"><th colSpan={6} scope="rowgroup">{ROLE_ICON[a.role] || ""} {tr(ROLE[a.role] || a.role || "Other")} <small>{n}</small></th></tr>);
+      body.push(<tr key={`role-${a.role}`} className="agtrole"><th colSpan={6} scope="rowgroup"><RoleIcon role={a.role} />{tr(ROLE[a.role] || a.role || "Other")} <small>{n}</small></th></tr>);
     }
     body.push(row(a));
   }
@@ -323,7 +327,7 @@ function Agents({ list, leaders = {}, kit = [], view: firstView = "cards" }) {
         )}
         <div className="chips rolechips" role="group" aria-label={tr("Role")}>
           <button type="button" className={role ? "" : "on"} aria-pressed={!role} onClick={() => setRole("")}>{tr("All")}</button>
-          {roles.map((r) => <button key={r} type="button" className={role === r ? "on" : ""} aria-pressed={role === r} onClick={() => setRole(r)}>{tr(r)}</button>)}
+          {roles.map((r) => <button key={r} type="button" className={role === r ? "on" : ""} aria-pressed={role === r} onClick={() => setRole(r)}><RoleIcon role={r} />{tr(r)}</button>)}
           <div className="lookpick inline agcardsonly" role="group" aria-label={tr("Picture")}>
             <button type="button" className={look === "classic" ? "on" : ""} aria-pressed={look === "classic"} onClick={() => setLook("classic")}>{tr("Classic")}</button>
             <button type="button" className={look === "pose" ? "on" : ""} aria-pressed={look === "pose"} onClick={() => setLook("pose")}>{tr("Mastery I")}</button>
