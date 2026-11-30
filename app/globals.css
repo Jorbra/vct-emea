@@ -4942,3 +4942,25 @@ html[data-intro="editeur"] .intro-mid { animation: intro-mid-out .4s cubic-bezie
 @keyframes edload-run { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 @keyframes edload-pulse { 50% { transform: scale(.92); opacity: .75; } }
 @media (prefers-reduced-motion: reduce) { .edload img, .edload-bar i { animation: none; } }
+
+/* ——— Le panneau « Plus » rangé (aperçu « plus2 », components/MobileTabs.jsx) ———
+   Une poignée pour le tirer vers le bas, une recherche, les pages ouvertes récemment, puis quatre groupes titrés. */
+html.mtlock, html.mtlock body { overflow: hidden; }
+.mtmore nav.mtgrid.mtp2 { display: block; padding: 4px 12px 14px; overscroll-behavior: contain; transition: transform .2s ease; }
+.mtp2grab { display: flex; justify-content: center; padding: 8px 0 10px; touch-action: none; cursor: grab; }
+.mtp2grab i { width: 40px; height: 4px; border-radius: 4px; background: var(--line); }
+.mtp2search { position: sticky; top: -4px; z-index: 1; display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 0 12px; height: 42px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); color: var(--muted); }
+.mtp2search:focus-within { border-color: var(--lime-text); color: var(--fg); }
+.mtp2search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: var(--fg); font: inherit; font-size: 16px; }
+.mtp2 section { margin-top: 12px; }
+.mtp2 h3 { margin: 0 2px 6px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.mtp2list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.mtmore nav.mtgrid.mtp2 .mtp2list a { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 6px 10px; text-align: left; font-size: 13px; line-height: 1.2; justify-items: initial; background: color-mix(in srgb, var(--fg) 5%, transparent); }
+.mtmore nav.mtgrid.mtp2 .mtp2list a span { flex: none; font-size: 19px; }
+.mtmore nav.mtgrid.mtp2 .mtp2list a[aria-current="page"] { box-shadow: inset 0 0 0 1.5px var(--lime-text); }
+.mtp2recent { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.mtp2recent::-webkit-scrollbar { display: none; }
+.mtmore nav.mtgrid.mtp2 .mtp2recent a { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 8px 12px; border-radius: 999px; background: var(--surface-2, var(--bg)); font-size: 12px; font-weight: 600; color: var(--fg); text-decoration: none; }
+.mtmore nav.mtgrid.mtp2 .mtp2recent a span { font-size: 15px; }
+.mtp2none { margin: 18px 0 8px; text-align: center; color: var(--muted); font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { .mtmore nav.mtgrid.mtp2 { transition: none; } }

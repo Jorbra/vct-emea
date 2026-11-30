@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useT } from "./lang.jsx";
 import { useLiveCount } from "./visual.jsx";
+import { MORE_GROUPS, filterPages, pushRecent, readRecent } from "../lib/morepages.js";
 
-const MORE = [
-  ["/ce-soir", "Tonight", "📺"], ["/jour", "Day recap", "📋"], ["/moi", "My week", "🗓️"], ["/jeux", "Games of the day", "🎮"], ["/fantasy", "Fantasy", "⭐"], ["/quiz", "Quiz", "❓"],
-  ["/tierlist", "Tier list", "🔠"], ["/simulateur", "Qualification simulator", "🎲"], ["/puissance", "Power ranking", "⚡"], ["/stats", "Stats", "📊"], ["/agent", "Agents", "🦸"], ["/map", "Maps", "🗺️"], ["/rivalites", "Rivalries", "⚔️"],
-  ["/saison", "The season's feed", "🗞️"], ["/palmares", "Hall of fame", "🏆"], ["/equipes", "Compare teams", "⚖️"], ["/compare", "Compare players", "👥"], ["/pays", "Countries", "🌍"], ["/transfers", "Transfers", "🔁"],
-  ["/lft", "LFT", "🔎"], ["/news", "News", "📰"], ["/format", "How the events work", "📘"], ["/lexique", "Glossary", "📖"], ["/archives", "Archives of past seasons", "🗄️"], ["/compte", "My account", "⚙️"], ["/about", "About", "ℹ️"],
-];
+// is a new thing shown to this visitor (lib/apercu.js, html data-ft set by app/layout.js)
+const ftOn = (name) => String(document.documentElement.dataset.ft || "").split(/\s+/).includes(name);
+
+// the pages under "More" (lib/morepages.js, where they are also grouped)
+const MORE = MORE_GROUPS.flatMap(([, list]) => list);
 
 // the bar's icons: line drawings, thicker and filled when the tab is the page shown
 const I = {
@@ -27,13 +27,87 @@ const Icon = ({ k }) => <svg viewBox="0 0 24 24" width="22" height="22" fill="no
 const ORDER = ["/", "/live", "/calendar", "/predictions"];
 export const VT_KEY = "vct-vt";
 
+/** The "More" panel put in order (preview "plus2"): a search, the last pages opened, then the pages in four groups. */
+function MorePanel({ tr, is, onClose }) {
+  const [q, setQ] = useState("");
+  const [recent, setRecent] = useState([]);
+  const drag = useRef(null);
+  const nav = useRef(null);
+  useEffect(() => setRecent(readRecent()), []);
+  const byHref = Object.fromEntries(MORE_GROUPS.flatMap(([, l]) => l).map((p) => [p[0], p]));
+  const found = q.trim() ? filterPages(MORE_GROUPS, q, tr) : null;
+  let i = 0;
+  const link = ([href, label, icon]) => <a key={href} href={href} style={{ "--i": i++ }} aria-current={is(href) ? "page" : undefined}><span aria-hidden="true">{icon}</span>{tr(label)}</a>;
+  // pulled down by its handle: the panel follows the finger, and closes past 90 px
+  const down = (e) => { drag.current = { y: e.clientY, dy: 0 }; e.currentTarget.setPointerCapture?.(e.pointerId); };
+  const move = (e) => {
+    if (!drag.current || !nav.current) return;
+    drag.current.dy = Math.max(0, e.clientY - drag.current.y);
+    nav.current.style.transform = `translateY(${drag.current.dy}px)`;
+  };
+  const up = () => {
+    if (!drag.current) return;
+    const far = drag.current.dy > 90;
+    drag.current = null;
+    if (far) onClose(); else if (nav.current) nav.current.style.transform = "";
+  };
+  return (
+    <nav ref={nav} className="mtgrid mtp2" onClick={(e) => e.stopPropagation()}>
+      <div className="mtp2grab" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} aria-hidden="true"><i /></div>
+      <label className="mtp2search">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Find a page")} aria-label={tr("Find a page")} enterKeyHint="go"
+          onKeyDown={(e) => { if (e.key === "Enter" && found && found[0]) window.location.href = found[0][0]; }} />
+      </label>
+      {found ? (
+        found.length ? <div className="mtp2list">{found.map(link)}</div> : <p className="mtp2none">{tr("No page with this name.")}</p>
+      ) : (
+        <>
+          {recent.length > 0 && (
+            <section>
+              <h3>{tr("Recently opened")}</h3>
+              <div className="mtp2recent">{recent.map((h) => byHref[h]).filter(Boolean).map(([href, label, icon]) => <a key={href} href={href} aria-current={is(href) ? "page" : undefined}><span aria-hidden="true">{icon}</span>{tr(label)}</a>)}</div>
+            </section>
+          )}
+          {MORE_GROUPS.map(([title, list]) => (
+            <section key={title}>
+              <h3>{tr(title)}</h3>
+              <div className="mtp2list">{list.map(link)}</div>
+            </section>
+          ))}
+        </>
+      )}
+    </nav>
+  );
+}
+
 /** On phones: the main pages in a bar at the bottom of the screen, the live count in red, the rest under "More". */
 export default function MobileTabs() {
   const tr = useT();
   const path = usePathname() || "/";
   const live = useLiveCount();
   const [more, setMore] = useState(false);
+  const [p2, setP2] = useState(false);
   useEffect(() => setMore(false), [path]);
+  // the pages of the panel opened on this device, for its "Recently opened" row
+  useEffect(() => { pushRecent(path); }, [path]);
+  // the panel open: Escape or the phone's back button closes it (a step in the history, taken back when it closes)
+  useEffect(() => {
+    if (!more || !p2) return undefined;
+    let popped = false;
+    history.pushState({ ...(history.state || {}), mtmore: 1 }, "");
+    const onPop = () => { popped = true; setMore(false); };
+    const onKey = (e) => { if (e.key === "Escape") setMore(false); };
+    window.addEventListener("popstate", onPop);
+    window.addEventListener("keydown", onKey);
+    document.documentElement.classList.add("mtlock");
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      window.removeEventListener("keydown", onKey);
+      document.documentElement.classList.remove("mtlock");
+      if (!popped && history.state && history.state.mtmore) history.back();
+    };
+  }, [more, p2]);
   if (path.startsWith("/admin") || path.startsWith("/overlay")) return null;
   const is = (href) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
   const slide = (href) => {
@@ -53,7 +127,7 @@ export default function MobileTabs() {
     <>
       {more && (
         <div className="mtmore" role="dialog" aria-label={tr("More")} onClick={() => setMore(false)}>
-          <nav className="mtgrid" onClick={(e) => e.stopPropagation()}>{MORE.map(([href, label, icon], i) => <a key={href} href={href} style={{ "--i": i }} aria-current={is(href) ? "page" : undefined}><span aria-hidden="true">{icon}</span>{tr(label)}</a>)}</nav>
+          {p2 ? <MorePanel tr={tr} is={is} onClose={() => setMore(false)} /> : <nav className="mtgrid" onClick={(e) => e.stopPropagation()}>{MORE.map(([href, label, icon], i) => <a key={href} href={href} style={{ "--i": i }} aria-current={is(href) ? "page" : undefined}><span aria-hidden="true">{icon}</span>{tr(label)}</a>)}</nav>}
         </div>
       )}
       <nav className={"mtabs" + (live > 0 ? " haslive" : "")} aria-label={tr("Navigation")}>
@@ -61,7 +135,7 @@ export default function MobileTabs() {
         {tab("/live", "live", tr("Live"), live > 0 ? <b className="mtbadge" aria-label={tr("{n} live", { n: live })}>{live}</b> : null)}
         {tab("/calendar", "calendar", tr("Calendar"))}
         {tab("/predictions", "predict", tr("Predictions"))}
-        <button type="button" className={"mtab" + (more ? " on" : "")} aria-expanded={more} onClick={() => setMore(!more)}><span className="mticon"><Icon k={more ? "close" : "more"} /></span><span className="mtlabel">{tr("More")}</span></button>
+        <button type="button" className={"mtab" + (more ? " on" : "")} aria-expanded={more} onClick={() => { setP2(ftOn("plus2")); setMore(!more); }}><span className="mticon"><Icon k={more ? "close" : "more"} /></span><span className="mtlabel">{tr("More")}</span></button>
       </nav>
     </>
   );
