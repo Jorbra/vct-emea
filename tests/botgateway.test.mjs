@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 test("gateway: identify, heartbeat, ready; without the privileged intents after a 4014", async () => {
   const sockets = [];
   class FakeSocket {
-    constructor(url) { this.url = url; this.sent = []; sockets.push(this); }
+    constructor(url) { this.url = url; this.sent = []; this.readyState = 1; sockets.push(this); }
     send(s) { this.sent.push(JSON.parse(s)); }
     close() { this.closed = true; }
     hello() { this.onmessage({ data: JSON.stringify({ op: 10, d: { heartbeat_interval: 40000 } }) }); }
@@ -40,6 +40,41 @@ test("gateway: identify, heartbeat, ready; without the privileged intents after 
     await new Promise((r) => setTimeout(r, 300));
     assert.equal(sockets.length, 2);
     assert.match(gatewayState().error, /4004/);
+  } finally {
+    globalThis.WebSocket = before.ws;
+    if (before.token === undefined) delete process.env.DISCORD_BOT_TOKEN; else process.env.DISCORD_BOT_TOKEN = before.token;
+  }
+});
+
+test("gateway: an old connection, replaced, sends nothing to the new one and plans no second reconnection", async () => {
+  const sockets = [];
+  class FakeSocket {
+    constructor(url) { this.url = url; this.sent = []; this.readyState = 0; sockets.push(this); }
+    send(s) { if (this.readyState !== 1) throw new Error("Sent before connected."); this.sent.push(JSON.parse(s)); }
+    close() { this.closed = true; this.readyState = 3; }
+  }
+  const before = { ws: globalThis.WebSocket, token: process.env.DISCORD_BOT_TOKEN };
+  globalThis.WebSocket = FakeSocket;
+  process.env.DISCORD_BOT_TOKEN = "aaa.bbb.ccc";
+  delete globalThis.__vctGatewayStarted;
+  try {
+    const { startGateway } = await import("../lib/botgateway.js");
+    startGateway({ getDb: () => null });
+    const first = sockets[0];
+    first.readyState = 1;
+    first.onmessage({ data: JSON.stringify({ op: 10, d: { heartbeat_interval: 40000 } }) });
+    first.onmessage({ data: JSON.stringify({ op: 7 }) }); // Discord asks to reconnect: the next one in 1 s
+    assert.equal(first.closed, true);
+    // the old one still speaks and then closes: nothing thrown, nothing sent, no extra connection planned
+    assert.doesNotThrow(() => first.onmessage({ data: JSON.stringify({ op: 1 }) }));
+    first.onclose({ code: 1000 });
+    await new Promise((r) => setTimeout(r, 1300));
+    assert.equal(sockets.length, 2);
+    // the new one is not open yet: a late Hello on the old one must not write to it
+    assert.doesNotThrow(() => first.onmessage({ data: JSON.stringify({ op: 10, d: { heartbeat_interval: 40000 } }) }));
+    assert.equal(sockets[1].sent.length, 0);
+    await new Promise((r) => setTimeout(r, 3300)); // past the 4 s a second reconnection would have waited
+    assert.equal(sockets.length, 2);
   } finally {
     globalThis.WebSocket = before.ws;
     if (before.token === undefined) delete process.env.DISCORD_BOT_TOKEN; else process.env.DISCORD_BOT_TOKEN = before.token;
