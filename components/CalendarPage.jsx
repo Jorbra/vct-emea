@@ -27,16 +27,27 @@ const REGIONS = [
   ["kickoff", "Kickoff", ["kickoff"]],
   ["gc", "Game Changers", ["gc"]],
 ];
-const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+// The page is drawn by the server at Paris time (most visitors), then in the visitor's own time zone once known: the
+// same page when they are the same, so the calendar shows at once instead of after the JavaScript.
+const SERVER_TZ = "Europe/Paris";
+const keyFmt = new Map();
+/** The day of a date in a time zone: "2026-11-30". */
+const dayKey = (d, tz) => {
+  if (!keyFmt.has(tz)) keyFmt.set(tz, new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }));
+  return keyFmt.get(tz).format(d);
+};
+/** The month of a date in a time zone: { y, m } (m from 0). */
+const monthOf = (d, tz) => { const [y, m] = dayKey(d, tz).split("-").map(Number); return { y, m: m - 1 }; };
+const pad = (n) => String(n).padStart(2, "0");
 
-function Agenda({ days }) {
+function Agenda({ days, tz }) {
   const tr = useT();
   const open = useOpenMatch();
-  const fmtDay = new Intl.DateTimeFormat(localeOf(tr.lang), { weekday: "long", day: "numeric", month: "long" });
-  const fmtHour = new Intl.DateTimeFormat(localeOf(tr.lang), { hour: "2-digit", minute: "2-digit" });
+  const fmtDay = new Intl.DateTimeFormat(localeOf(tr.lang), { weekday: "long", day: "numeric", month: "long", timeZone: tz });
+  const fmtHour = new Intl.DateTimeFormat(localeOf(tr.lang), { hour: "2-digit", minute: "2-digit", timeZone: tz });
   const [openDays, setOpenDays] = useState({});
-  const today = dayKey(new Date());
-  const fmtChip = new Intl.DateTimeFormat(localeOf(tr.lang), { weekday: "short", day: "numeric" });
+  const today = dayKey(new Date(), tz);
+  const fmtChip = new Intl.DateTimeFormat(localeOf(tr.lang), { weekday: "short", day: "numeric", timeZone: tz });
   // the strip of days opens on today (or the next day with matches), not on the 1st of the month
   const strip = useRef(null);
   const soon = (days.find(([k]) => k >= today) || [])[0] || "";
@@ -87,8 +98,13 @@ function View({ initial }) {
   const [region, setRegion] = useState("all");
   const [favOnly, setFavOnly] = useState(false);
   const [view, setView] = useState("month");
-  const [month, setMonth] = useState(null); // first day of the month shown, known once on the client (its time zone)
-  useEffect(() => { const n = new Date(); setMonth(new Date(n.getFullYear(), n.getMonth(), 1)); }, []);
+  const [tz, setTz] = useState(SERVER_TZ);
+  const [month, setMonth] = useState(() => monthOf(new Date(), SERVER_TZ)); // { y, m } of the month shown
+  useEffect(() => {
+    let mine = SERVER_TZ;
+    try { mine = Intl.DateTimeFormat().resolvedOptions().timeZone || SERVER_TZ; } catch { /* Paris */ }
+    if (mine !== SERVER_TZ) { setTz(mine); setMonth(monthOf(new Date(), mine)); }
+  }, []);
 
   const all = useMemo(() => allMatches(initial).filter((m) => m.at), [initial]);
   const events = useMemo(() => TIME_EVENTS.map((e) => ({
@@ -105,22 +121,22 @@ function View({ initial }) {
 
   let grid = null;
   let days = [];
-  if (month) {
-    const inMonth = shown.filter((m) => { const d = new Date(m.at); return d.getFullYear() === month.getFullYear() && d.getMonth() === month.getMonth(); })
-      .sort((a, b) => a.at.localeCompare(b.at));
+  {
+    const prefix = `${month.y}-${pad(month.m + 1)}-`;
+    const inMonth = shown.filter((m) => dayKey(new Date(m.at), tz).startsWith(prefix)).sort((a, b) => a.at.localeCompare(b.at));
     const byDay = new Map();
-    for (const m of inMonth) { const k = dayKey(new Date(m.at)); byDay.set(k, [...(byDay.get(k) || []), m]); }
+    for (const m of inMonth) { const k = dayKey(new Date(m.at), tz); byDay.set(k, [...(byDay.get(k) || []), m]); }
     days = [...byDay.entries()];
-    const count = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
-    const lead = (month.getDay() + 6) % 7; // Monday first
-    const today = dayKey(new Date());
+    const count = new Date(Date.UTC(month.y, month.m + 1, 0)).getUTCDate();
+    const lead = (new Date(Date.UTC(month.y, month.m, 1)).getUTCDay() + 6) % 7; // Monday first
+    const today = dayKey(new Date(), tz);
     const names = Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(localeOf(tr.lang), { weekday: "short" }).format(new Date(2024, 0, 1 + i)));
     grid = (
       <div className="calgrid" dir="ltr">
         {names.map((n) => <div className="calh" key={n}>{n}</div>)}
         {Array.from({ length: lead }, (_, i) => <span key={`e${i}`} />)}
         {Array.from({ length: count }, (_, i) => {
-          const k = dayKey(new Date(month.getFullYear(), month.getMonth(), i + 1));
+          const k = prefix + pad(i + 1);
           const n = (byDay.get(k) || []).length;
           return n ? (
             <a key={k} className={"calday has h" + (n >= 9 ? 4 : n >= 5 ? 3 : n >= 3 ? 2 : 1) + (k === today ? " today" : "")} href={`#d-${k}`}><b>{i + 1}</b><small>{n} {tr("Matches").toLowerCase()}</small></a>
@@ -129,7 +145,7 @@ function View({ initial }) {
       </div>
     );
   }
-  const go = (d) => setMonth((m) => new Date(m.getFullYear(), m.getMonth() + d, 1));
+  const go = (d) => setMonth(({ y, m }) => { const t = new Date(Date.UTC(y, m + d, 1)); return { y: t.getUTCFullYear(), m: t.getUTCMonth() }; });
   return (
     <div className="wrap">
       <div className="topbar">
@@ -146,14 +162,14 @@ function View({ initial }) {
         </div>
         <div className="calmonth">
           <button type="button" className="btn" aria-label={tr("Previous month")} onClick={() => go(-1)}>‹</button>
-          <b>{month ? new Intl.DateTimeFormat(localeOf(tr.lang), { month: "long", year: "numeric" }).format(month) : " "}</b>
+          <b>{month ? new Intl.DateTimeFormat(localeOf(tr.lang), { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(month.y, month.m, 15))) :" "}</b>
           <button type="button" className="btn" aria-label={tr("Next month")} onClick={() => go(1)}>›</button>
         </div>
       </div>
       <div className="navpills calview" role="group" aria-label={tr("View")}><button type="button" data-on={view === "month"} aria-pressed={view === "month"} onClick={() => setView("month")}>{tr("Month")}</button><button type="button" data-on={view === "week"} aria-pressed={view === "week"} onClick={() => setView("week")}>{tr("Week")}</button></div>
       {view === "week" ? <WeekView matches={shown} /> : grid}
       <MatchModalProvider state={initial} events={events}>
-        <div className="sched calagenda">{month && <Agenda days={days} />}</div>
+        <div className="sched calagenda"><Agenda days={days} tz={tz} /></div>
       </MatchModalProvider>
       <section className="calsub">
         <h2>{tr("Subscribe")}</h2>
