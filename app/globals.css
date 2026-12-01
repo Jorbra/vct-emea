@@ -4943,7 +4943,7 @@ html[data-intro="editeur"] .intro-mid { animation: intro-mid-out .4s cubic-bezie
 @keyframes edload-pulse { 50% { transform: scale(.92); opacity: .75; } }
 @media (prefers-reduced-motion: reduce) { .edload img, .edload-bar i { animation: none; } }
 
-/* ——— Le panneau « Plus » rangé (aperçu « plus2 », components/MobileTabs.jsx) ———
+/* ——— Le panneau « Plus » rangé (components/MobileTabs.jsx) ———
    Une poignée pour le tirer vers le bas, une recherche, les pages ouvertes récemment, puis quatre groupes titrés. */
 html.mtlock, html.mtlock body { overflow: hidden; }
 .mtmore nav.mtgrid.mtp2 { display: block; padding: 4px 12px 14px; overscroll-behavior: contain; transition: transform .2s ease; }

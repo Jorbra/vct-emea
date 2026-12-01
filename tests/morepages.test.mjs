@@ -1,9 +1,8 @@
-// The phone's "More" panel put in order (lib/morepages.js, preview "plus2").
+// The phone's "More" panel put in order (lib/morepages.js).
 import test from "node:test";
 import assert from "node:assert/strict";
 import { MORE_GROUPS, addRecent, filterPages } from "../lib/morepages.js";
 import { makeT } from "../lib/i18n.js";
-import { APERCU } from "../lib/apercu.js";
 
 const fr = makeT("fr");
 const FR = new Proxy({}, { get: (_, k) => (fr(k) !== k ? fr(k) : undefined) });
@@ -17,7 +16,6 @@ test("more panel: 26 pages in four groups, each address once, every name in Fren
     assert.ok(FR[title], title);
     for (const [, label] of list) assert.ok(FR[label] || label === "LFT" || label === "Fantasy" || label === "Quiz" || label === "Stats" || label === "Agents" || label === "Tier list", label);
   }
-  assert.ok(APERCU.plus2);
 });
 
 test("more panel: the search finds French names without accents, by several words or by address", () => {
