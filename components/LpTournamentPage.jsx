@@ -12,6 +12,7 @@ import { PartTabs } from "./Round10.jsx";
 import { Flag } from "./TeamCard.jsx";
 import { AgentIcon, AgentList, MapThumb } from "./Assets.jsx";
 import { localeOf } from "../lib/i18n.js";
+import { formatLine, roleText, broadcastTab } from "../lib/lpwords.js";
 
 const factsOf = (lp) => (lp ? [["Series:", lp.series], ["Organizer:", lp.organizer], ["Type:", lp.type], ["Location:", lp.location], ["Venue:", lp.venue], ["Prize pool:", lp.prizePool], ["Start Date:", lp.start], ["End Date:", lp.end], ["Teams:", lp.teams], ["Tier:", lp.tier]].filter(([, v]) => v) : []);
 
@@ -126,16 +127,41 @@ function stageText(name, tr) {
   return tr(n);
 }
 
-function Overview({ lp }) {
+const longDate = (d, locale) => (/^\d{4}-\d{2}-\d{2}$/.test(d || "") ? new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(d + "T00:00:00Z")) : d);
+
+/** Liquipedia's presentation: as written in English; in another language, a few lines from the infobox, the English text folded below. */
+function About({ lp, name = "" }) {
+  const tr = useT();
+  if (!lp.about.length) return null;
+  const text = lp.about.map((p, i) => <p key={i}>{p}</p>);
+  const RUNS = "{name} runs from {start} to {end}.";
+  if (tr.lang === "en" || tr(RUNS) === RUNS) return <section className="ltabout">{text}</section>; // a language without these lines: as written
+  const locale = localeOf(tr.lang);
+  const lines = [];
+  if (lp.start && lp.end) lines.push(lp.location ? tr("{name} runs from {start} to {end} in {place}.", { name, start: longDate(lp.start, locale), end: longDate(lp.end, locale), place: lp.location }) : tr("{name} runs from {start} to {end}.", { name, start: longDate(lp.start, locale), end: longDate(lp.end, locale) }));
+  if (lp.organizer) lines.push(tr("Organized by {org}.", { org: lp.organizer }));
+  const n = parseInt(lp.teams, 10);
+  if (n && lp.prizePool) lines.push(tr("{n} teams, {prize} in prize money.", { n, prize: lp.prizePool }));
+  else if (n) lines.push(tr("{n} teams.", { n }));
+  else if (lp.prizePool) lines.push(tr("{prize} in prize money.", { prize: lp.prizePool }));
+  return (
+    <section className="ltabout">
+      {lines.length > 0 && <p>{lines.join(" ")}</p>}
+      <details className="ltorig"><summary>{tr("Liquipedia's text (in English)")}</summary><div lang="en">{text}</div></details>
+    </section>
+  );
+}
+
+function Overview({ lp, name }) {
   const tr = useT();
   return (
     <div className="cols">
       <main>
-        {lp.about.length > 0 && <section className="ltabout">{lp.about.map((p, i) => <p key={i}>{p}</p>)}</section>}
+        <About lp={lp} name={name} />
         {lp.format.length > 0 && (
           <section>
             <h2>{tr("Format")}</h2>
-            <ul className="ltformat">{lp.format.map((l, i) => <li key={i} style={{ "--d": l.depth }} className={l.depth ? "" : "top"}>{l.text}</li>)}</ul>
+            <ul className="ltformat">{lp.format.map((l, i) => <li key={i} style={{ "--d": l.depth }} className={l.depth ? "" : "top"}>{formatLine(l.text, tr, tr.lang, localeOf(tr.lang))}</li>)}</ul>
           </section>
         )}
         <Results lp={lp} />
@@ -289,7 +315,7 @@ function Teams({ lp }) {
             {(p.label || p.qualifier) && <div className="ltqual">{[tr(p.label), p.qualifier].filter(Boolean).join(" · ")}</div>}
             {p.rosters.map((r, i) => (
               <div key={i} className="ltroster">
-                {r.title && <h4>{tr(r.title)}</h4>}
+                {r.title && <h4>{tr(r.title === "Subs" ? "Substitutes" : r.title)}</h4>}
                 <ul>{r.members.map((x, j) => <li key={j}><Person name={x.name} cc={x.cc} people={lp.people} />{x.role && <span className="ltrole">{tr(x.role)}</span>}</li>)}</ul>
               </div>
             ))}
@@ -406,11 +432,11 @@ function Broadcast({ lp }) {
   const cur = lp.talent[tab] || lp.talent[0];
   return (
     <div>
-      {lp.talent.length > 1 && <PartTabs value={String(tab)} onChange={(v) => setTab(Number(v))} label={tr("Broadcast")} items={lp.talent.map((x, i) => [String(i), tr(x.tab)])} />}
+      {lp.talent.length > 1 && <PartTabs value={String(tab)} onChange={(v) => setTab(Number(v))} label={tr("Broadcast")} items={lp.talent.map((x, i) => [String(i), broadcastTab(x.tab, tr, tr.lang)])} />}
       <div className="lttalent">
         {cur.roles.map((r) => (
           <section key={r.role}>
-            <h3>{tr(r.role)}</h3>
+            <h3>{roleText(r.role, tr, tr.lang, localeOf(tr.lang))}</h3>
             <ul>{r.people.map((p) => <li key={p.id}><Person name={p.id} cc={p.cc} />{p.name && <small> ({p.name})</small>}</li>)}</ul>
           </section>
         ))}
@@ -438,7 +464,7 @@ function Full({ t, lang }) {
       {lp && (
         <>
           {parts.length > 1 && <PartTabs value={part} onChange={setPart} label={tr("Tournament")} items={parts} />}
-          {part === "overview" && <Overview lp={lp} />}
+          {part === "overview" && <Overview lp={lp} name={t.name} />}
           {part === "matches" && <Matches lp={lp} lang={lang} />}
           {part === "groups" && <Standings lp={lp} />}
           {part === "teams" && <Teams lp={lp} />}

@@ -111,3 +111,25 @@ test("tournament page: read again after 6 hours while it is on, 2 weeks once ove
   assert.equal(tournamentDue({ page: "x", fetched: at(7 * 24), end: "2025-10-05", matches: [] }, now), false);
   assert.equal(tournamentDue({ page: "x", fetched: at(15 * 24), end: "2025-10-05", matches: [] }, now), true);
 });
+
+test("Liquipedia's format lines and broadcast roles in French", async () => {
+  const { formatLine, roleText, broadcastTab, datesText } = await import("../lib/lpwords.js");
+  const { makeT } = await import("../lib/i18n.js");
+  const fr = makeT("fr");
+  const f = (s) => formatLine(s, fr, "fr", "fr-FR");
+  assert.equal(datesText("September 12th - 22nd, 2025", "fr-FR"), "12 – 22 septembre 2025");
+  assert.equal(datesText("May 8 - May 18, 2025", "fr-FR"), "8 – 18 mai 2025");
+  assert.equal(f("Group Stage: September 12th - 22nd, 2025"), "Phase de groupes : 12 – 22 septembre 2025");
+  assert.equal(f("Four Double-Elimination Format (GSL) Groups"), "4 groupes en double élimination (GSL)");
+  assert.equal(f("Each group has six teams"), "6 équipes par groupe");
+  assert.equal(f("All matches are Bo3"), "Tous les matchs en Bo3");
+  assert.equal(f("Lower Bracket Final and Grand Final are Bo5"), "Finale du tableau inférieur et Finale : en Bo5");
+  assert.equal(f("Top 2 teams from each group advance to the Playoffs"), "Les 2 premiers de chaque groupe vont en Playoffs");
+  assert.equal(f("Something nobody wrote a rule for"), "Something nobody wrote a rule for");
+  assert.equal(formatLine("All matches are Bo3", fr, "en", "en-GB"), "All matches are Bo3");
+  // a language without the phrase keeps the line as written
+  assert.equal(formatLine("All matches are Bo3", makeT("tr"), "tr", "tr-TR"), "All matches are Bo3");
+  assert.equal(roleText("Korean Commentators", fr, "fr", "fr-FR"), "Commentateurs (coréen)");
+  assert.equal(roleText("Hosts", fr, "fr", "fr-FR"), "Présentateurs");
+  assert.equal(broadcastTab("EMEA Broadcasts", fr, "fr"), "Diffusion EMEA");
+});
