@@ -4964,3 +4964,87 @@ html.mtlock, html.mtlock body { overflow: hidden; }
 .mtmore nav.mtgrid.mtp2 .mtp2recent a span { font-size: 15px; }
 .mtp2none { margin: 18px 0 8px; text-align: center; color: var(--muted); font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .mtmore nav.mtgrid.mtp2 { transition: none; } }
+
+/* La page tournoi complète (components/LpTournamentPage.jsx, aperçu « tournoi ») */
+.lttour section { margin-bottom: 22px; }
+.ltabout p { margin: 0 0 8px; line-height: 1.55; }
+.ltformat { list-style: none; padding: 0; margin: 0; }
+.ltformat li { padding: 3px 0 3px calc(var(--d, 0) * 18px + 14px); position: relative; line-height: 1.45; color: var(--muted); }
+.ltformat li::before { content: ""; position: absolute; left: calc(var(--d, 0) * 18px + 2px); top: .75em; width: 5px; height: 5px; border-radius: 50%; background: var(--line); }
+.ltformat li.top { color: var(--fg); font-weight: 600; margin-top: 8px; }
+.ltformat li.top::before { background: var(--lime); }
+.ltteam { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.ltteam.right { justify-content: flex-end; }
+.ltteam a { color: var(--link); text-decoration: none; }
+.ltteam a:hover { text-decoration: underline; }
+.ltteam.muted { color: var(--muted); }
+.ltperson { display: inline-flex; align-items: center; gap: 6px; }
+.ltperson a { color: var(--link); text-decoration: none; }
+.ltperson .flag { width: 20px; height: auto; }
+.ltmatches { display: grid; gap: 6px; }
+.ltmatch { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.ltrow { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) auto minmax(0, 1fr) 3em; align-items: center; gap: 10px; padding: 9px 12px; list-style: none; cursor: default; }
+details.ltmatch > summary { cursor: pointer; }
+details.ltmatch > summary::-webkit-details-marker { display: none; }
+details.ltmatch > summary .ltbo::after { content: " ▾"; color: var(--muted); }
+details.ltmatch[open] > summary .ltbo::after { content: " ▴"; }
+.ltwhen, .ltbo { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.ltbo { text-align: right; }
+.ltsc { font: 700 16px var(--font-body); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ltdetail { padding: 4px 12px 12px; border-top: 1px solid var(--line); }
+.ltgame { padding: 10px 0; border-bottom: 1px dashed var(--line); }
+.ltgame:last-of-type { border-bottom: 0; }
+.ltgamehead { display: flex; align-items: center; justify-content: center; gap: 14px; font: 700 18px var(--font-body); font-variant-numeric: tabular-nums; }
+.ltgamehead > span { color: var(--muted); min-width: 2ch; text-align: center; }
+.ltgamehead > span.w { color: var(--fg); }
+.ltcomps { display: flex; justify-content: space-between; gap: 10px; margin: 8px 0; flex-wrap: wrap; }
+.ltbox { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ltscore { width: 100%; font-size: 13px; }
+.ltscore th { text-align: left; font-weight: 600; }
+.ltscore td.num, .ltscore th:last-child { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ltveto { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 8px 0 0; }
+.ltveto b { color: var(--fg); }
+.ltveto .vpick { color: var(--fg); }
+.ltgroups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 560px), 1fr)); gap: 0 18px; }
+.ltgroup td .ltteam, .ltstats .ltteam { white-space: nowrap; }
+.ltstats .aglist, .ltcomps .aglist { flex-wrap: nowrap; }
+.ltgroups > .hint { grid-column: 1 / -1; }
+.ltgroup tr[data-st="up"] td:first-child { box-shadow: inset 3px 0 0 var(--lime); }
+.ltgroup tr[data-st="mid"] td:first-child { box-shadow: inset 3px 0 0 color-mix(in srgb, var(--lime) 45%, transparent); }
+.ltgroup tr[data-st="down"] td:first-child { box-shadow: inset 3px 0 0 color-mix(in srgb, #e5484d 70%, transparent); }
+.ltkey { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: middle; margin-left: 8px; }
+.ltkey.up { background: var(--lime); }
+.ltkey.down { background: color-mix(in srgb, #e5484d 70%, transparent); }
+.ltteams { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 10px; margin-bottom: 22px; }
+.ltcard { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+.ltcardhead { font-weight: 700; }
+.ltcardhead .lpimg { width: 32px; height: 32px; }
+.ltqual { color: var(--muted); font-size: 12px; margin: 4px 0 6px; }
+.ltroster h4 { margin: 8px 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.ltroster ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.ltroster li { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; }
+.ltrole { color: var(--muted); font-size: 12px; text-align: right; }
+.ltlands { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.ltlands span { display: inline-flex; align-items: center; gap: 4px; }
+.ltlands small { color: var(--muted); }
+.ltstats td, .ltstats th { white-space: nowrap; }
+.ltstats th.num, .ltstats td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.ltsort { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.ltsort.on { color: var(--lime); }
+.ltsort.on::after { content: " ↓"; }
+.ltagents { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 6px 18px; }
+.ltagent { display: grid; grid-template-columns: 9em 1fr 3.5em; align-items: center; gap: 10px; font-size: 14px; }
+.ltagent b { text-align: right; font-variant-numeric: tabular-nums; }
+.ltbar { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--fg) 8%, transparent); overflow: hidden; }
+.ltbar i { display: block; height: 100%; background: var(--lime); border-radius: 3px; }
+.lttalent { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 4px 18px; }
+.lttalent h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 12px 0 6px; }
+.lttalent ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.lttalent small { color: var(--muted); }
+@media (max-width: 640px) {
+  .ltrow { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; padding: 9px 10px; }
+  .ltrow .ltwhen { grid-column: 1 / -1; order: -1; font-size: 12px; }
+  .ltrow .ltbo { display: none; }
+  .ltbox { grid-template-columns: 1fr; }
+  .ltrow .lpimg { width: 20px; height: 20px; }
+}

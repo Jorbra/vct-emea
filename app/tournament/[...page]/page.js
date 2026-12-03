@@ -5,7 +5,11 @@ import { LANG_COOKIE, normLang } from "../../../lib/i18n.js";
 import { lpData } from "../../../lib/lpdata.js";
 import { readSoon } from "../../../lib/readsoon.js";
 import { teamSlug } from "../../../lib/paths.js";
-import { requestDue, requestFetch, updateDue } from "../../../lib/teamfetch.js";
+import { requestFetch, tournamentDue, updateDue } from "../../../lib/teamfetch.js";
+import { getDb } from "../../../lib/db.js";
+import { isAdmin } from "../../../lib/session.js";
+import { shownApercu } from "../../../lib/apercu.js";
+import { mergeTournament } from "../../../lib/tournamentview.js";
 
 export const dynamic = "force-dynamic";
 
@@ -22,9 +26,9 @@ function load(segments, update = false) {
   const entry = tournamentInfo[key];
   if (!known && !entry) return null; // only tournaments the saved information names
   const lpNow = update && updateDue(entry);
-  if (lpNow || requestDue(entry)) requestFetch({ kind: "tournament", page: key }, Date.now(), lpNow);
+  if (lpNow || tournamentDue(entry)) requestFetch({ kind: "tournament", page: key }, Date.now(), lpNow);
   const lp = entry && entry.page
-    ? { ...entry, placements: entry.placements.map((p) => ({ ...p, href: dir.teams[teamSlug(p.team)] ? `/team/${teamSlug(p.team)}` : "" })) }
+    ? { ...mergeTournament(entry, dir), placements: entry.placements.map((p) => ({ ...p, href: dir.teams[teamSlug(p.team)] ? `/team/${teamSlug(p.team)}` : "" })) }
     : null;
   return { name: known ? known.name : key.replace(/_/g, " "), logo: known ? known.logo : "", logoDark: known ? known.logoDark : "", lp, pending: !entry, updating: !!entry && lpNow };
 }
@@ -35,7 +39,8 @@ export default async function Page({ params, searchParams }) {
   const t = load(page, (await searchParams).maj === "1"); // opened from the search bar: read again now
   if (!t) notFound();
   readSoon();
-  return <LpTournamentPage t={t} lang={normLang((await cookies()).get(LANG_COOKIE)?.value)} />;
+  const full = shownApercu(getDb(), await isAdmin()).includes("tournoi");
+  return <LpTournamentPage t={t} full={full} lang={normLang((await cookies()).get(LANG_COOKIE)?.value)} />;
 }
 
 export async function generateMetadata({ params }) {
