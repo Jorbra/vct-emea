@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useT } from "./lang.jsx";
 import { useLiveCount } from "./visual.jsx";
-import { MORE_GROUPS, filterPages, pushRecent, readRecent } from "../lib/morepages.js";
+import { MORE_GROUPS as ALL_GROUPS, filterPages, pushRecent, readRecent } from "../lib/morepages.js";
+import { ftOn } from "./Maj40Bits.jsx";
 
 // the bar's icons: line drawings, thicker and filled when the tab is the page shown
 const I = {
@@ -28,6 +29,8 @@ function MorePanel({ tr, is, onClose }) {
   const drag = useRef(null);
   const nav = useRef(null);
   useEffect(() => setRecent(readRecent()), []);
+  // a page still in preview (its 4th field, lib/apercu.js) only for those who see it
+  const MORE_GROUPS = ALL_GROUPS.map(([t, l]) => [t, l.filter((p) => !p[3] || ftOn(p[3]))]);
   const byHref = Object.fromEntries(MORE_GROUPS.flatMap(([, l]) => l).map((p) => [p[0], p]));
   const found = q.trim() ? filterPages(MORE_GROUPS, q, tr) : null;
   let i = 0;

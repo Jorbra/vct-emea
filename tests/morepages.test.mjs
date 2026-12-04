@@ -7,11 +7,11 @@ import { makeT } from "../lib/i18n.js";
 const fr = makeT("fr");
 const FR = new Proxy({}, { get: (_, k) => (fr(k) !== k ? fr(k) : undefined) });
 
-test("more panel: 26 pages in four groups, each address once, every name in French", () => {
+test("more panel: 27 pages in four groups, each address once, every name in French", () => {
   const all = MORE_GROUPS.flatMap(([, l]) => l);
   assert.equal(MORE_GROUPS.length, 4);
-  assert.equal(all.length, 26);
-  assert.equal(new Set(all.map(([h]) => h)).size, 26);
+  assert.equal(all.length, 27);
+  assert.equal(new Set(all.map(([h]) => h)).size, 27);
   for (const [title, list] of MORE_GROUPS) {
     assert.ok(FR[title], title);
     for (const [, label] of list) assert.ok(FR[label] || label === "LFT" || label === "Fantasy" || label === "Quiz" || label === "Stats" || label === "Agents" || label === "Tier list", label);
@@ -26,7 +26,7 @@ test("more panel: the search finds French names without accents, by several word
   assert.deepEqual(hrefs("comparer joueurs"), ["/compare"]);
   assert.deepEqual(hrefs("transfers"), ["/transfers"]);
   assert.deepEqual(hrefs("zzz"), []);
-  assert.equal(hrefs("  ").length, 26);
+  assert.equal(hrefs("  ").length, 27);
 });
 
 test("more panel: recent pages put the last first, once, four at most, and only the panel's pages", () => {
