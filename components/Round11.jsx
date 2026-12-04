@@ -52,7 +52,7 @@ export function HomeBento({ initial, elo = null }) {
     <div className="bento">
       <section className="bt bt-res">
         <SectionHead icon="✅" title={tr("Results")} href="/calendar" />
-        {results.map((m) => <a key={m.event + m.id} href={`/match/${m.event}/${m.id}`} className="btrow"><Crest team={m.a} /><span>{m.a.name}</span><b className="spoil">{m.sa}–{m.sb}</b><span>{m.b.name}</span><Crest team={m.b} /></a>)}
+        {results.map((m) => <a key={m.event + m.id} href={`/match/${m.event}/${m.id}`} className="btrow"><Crest team={m.a} /><span className={m.win === "a" ? "w" : "lo"}>{m.a.name}</span><b className="spoil">{m.sa}–{m.sb}</b><span className={m.win === "b" ? "w" : "lo"}>{m.b.name}</span><Crest team={m.b} /></a>)}
         {!results.length && <EmptyState text={tr("No result yet.")} />}
       </section>
       <section className="bt bt-next">

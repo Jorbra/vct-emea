@@ -83,8 +83,9 @@ test("widget: the card, like an app's widget (tags, logos, day and time, latest 
   assert.equal(c.basGauche, `DERNIER : ${ms[0].a.name.toUpperCase()} 1–0 ${ms[0].b.name.toUpperCase()}`);
   assert.equal(c.logos.length, 2);
   assert.ok(c.sous);
-  // during a match: the score, the red dot, and what comes next
-  setMatchTime(db, { event: "meq1", id: ms[2].id, at: new Date(now - 600000).toISOString() });
+  // during a match: the score, the red dot, and what comes next (its time from the real clock: the database lets a live mark
+  // go once its match is long past)
+  setMatchTime(db, { event: "meq1", id: ms[2].id, at: new Date(Date.now() - 600000).toISOString() });
   setMatchLive(db, { event: "meq1", id: ms[2].id, live: true, a: 1, b: 0 });
   c = widgetData(getState(db), { base: "https://x.test", now }).carte;
   assert.equal(c.statut, "EN DIRECT");

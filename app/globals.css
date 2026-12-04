@@ -5092,3 +5092,78 @@ details.ltmatch[open] > summary .ltbo::after { content: " ▴"; }
 .wdsteps li { margin-bottom: 6px; }
 .wdcodehead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .wdcode { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; max-height: 360px; overflow: auto; font-size: 12px; line-height: 1.45; }
+
+/* ---- preview "visuels": the match of the moment as a banner in the teams' colours, status badges, livelier rows and cards,
+   match-shaped loading, pages that fade in (lib/apercu.js). Nothing changes until it is on. */
+.fmart, .matchskel { display: none; }
+html[data-ft~="visuels"] .skplain { display: none; }
+html[data-ft~="visuels"] .matchskel { display: block; padding-top: 20px; }
+.msk-crumb { height: 14px; width: 220px; margin-bottom: 18px; }
+.msk-head { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; padding: 22px; border: 1px solid var(--line); border-radius: var(--r-card, 10px); background: var(--surface); }
+.msk-team { display: flex; align-items: center; gap: 12px; }
+.msk-team.b { flex-direction: row-reverse; }
+.msk-crest { width: 64px; height: 64px; border-radius: 14px; flex: none; }
+.msk-name { height: 26px; width: min(160px, 60%); }
+.msk-score { width: 120px; height: 56px; }
+.msk-maps { display: flex; justify-content: center; gap: 8px; margin: 14px 0; }
+.msk-map { width: 110px; height: 30px; border-radius: 999px; }
+.msk-tabs { height: 40px; margin-bottom: 12px; }
+.msk-rows { display: grid; gap: 8px; }
+.msk-row { height: 38px; }
+@media (max-width: 640px) { .msk-crest { width: 44px; height: 44px; } .msk-score { width: 80px; height: 44px; } .msk-name { display: none; } }
+
+/* the banner: the map behind, each team's colour glowing from its side, its logo big and faint at the edge */
+html[data-ft~="visuels"] .featured { overflow: hidden; isolation: isolate; border-color: color-mix(in srgb, var(--fg) 14%, transparent); background: #0d0f14; color: #fff; --muted: rgba(255, 255, 255, .72); }
+html[data-ft~="visuels"] .featured > * { position: relative; z-index: 1; }
+html[data-ft~="visuels"] .featured > .fmart { display: block; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ca, #7a1a2c) 78%, transparent) 0%, transparent 52%), linear-gradient(270deg, color-mix(in srgb, var(--cb, #24324f) 78%, transparent) 0%, transparent 52%); }
+html[data-ft~="visuels"] .fmart::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, .55)); }
+html[data-ft~="visuels"] .fmsplash { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; opacity: .38; filter: saturate(.85); animation: fmdrift 24s ease-in-out infinite alternate; }
+html[data-ft~="visuels"] .fmghost { position: absolute; top: 50%; width: 62%; max-width: 340px; aspect-ratio: 1; object-fit: contain; opacity: .14; transform: translateY(-50%); filter: saturate(1.2); }
+html[data-ft~="visuels"] .fmghost.a { left: -14%; }
+html[data-ft~="visuels"] .fmghost.b { right: -14%; }
+html[data-ft~="visuels"] .featured .fmname { color: #fff; text-shadow: 0 2px 12px rgba(0, 0, 0, .45); }
+html[data-ft~="visuels"] .featured .fmteam.lo .fmname { color: rgba(255, 255, 255, .55); }
+html[data-ft~="visuels"] .featured .fmteam .crest { background: rgba(10, 12, 16, .55); box-shadow: 0 0 0 2px var(--tc, rgba(255, 255, 255, .2)), 0 8px 24px rgba(0, 0, 0, .35); transition: transform .25s ease; }
+html[data-ft~="visuels"] .featured:hover .fmteam .crest { transform: scale(1.05); }
+html[data-ft~="visuels"] .featured .fmnum { color: #fff; text-shadow: 0 0 28px color-mix(in srgb, var(--lime) 45%, transparent); }
+html[data-ft~="visuels"] .featured .fmcount { color: #fff; }
+html[data-ft~="visuels"] .featured .btn { background: rgba(10, 12, 16, .55); color: #fff; border-color: rgba(255, 255, 255, .22); backdrop-filter: blur(6px); }
+html[data-ft~="visuels"] .featured .btn.pri { background: var(--lime); color: var(--lime-ink); }
+html[data-ft~="visuels"] .featured .mcchip { background: rgba(10, 12, 16, .6); color: #fff; border-color: rgba(255, 255, 255, .18); }
+@keyframes fmdrift { from { transform: scale(1.04) translateX(-1%); } to { transform: scale(1.1) translateX(1%); } }
+@media (max-width: 640px) {
+  html[data-ft~="visuels"] .fmghost { width: 70%; opacity: .12; }
+  html[data-ft~="visuels"] .fmghost.a { left: -28%; }
+  html[data-ft~="visuels"] .fmghost.b { right: -28%; }
+}
+
+/* status badges: the same three everywhere (live, coming, over) */
+html[data-ft~="visuels"] .featured .fmkind { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 11px; line-height: 1; }
+html[data-ft~="visuels"] .featured[data-kind="next"] .fmkind { color: var(--lime); background: rgba(10, 12, 16, .55); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lime) 60%, transparent); }
+html[data-ft~="visuels"] .featured[data-kind="next"] .fmkind::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--lime); }
+html[data-ft~="visuels"] .featured[data-kind="done"] .fmkind { color: #fff; background: rgba(255, 255, 255, .14); }
+html[data-ft~="visuels"] .featured[data-kind="done"] .fmkind::before { content: "✓"; font-size: 11px; }
+html[data-ft~="visuels"] .featured .livebadge { font-size: 11px; padding: 4px 10px; border-radius: 999px; }
+html[data-ft~="visuels"] .mcbadge { border-radius: 999px; }
+html[data-ft~="visuels"] .mcbadge.done::before { content: "✓ "; }
+
+/* rows and cards that answer the pointer */
+html[data-ft~="visuels"] .btrow { margin: 0 -8px; padding: 7px 8px; border-radius: 8px; transition: background-color .18s ease, transform .18s ease; }
+html[data-ft~="visuels"] .btrow .crest { transition: transform .18s ease; }
+html[data-ft~="visuels"] .btrow .lo { color: var(--muted); }
+html[data-ft~="visuels"] .btrow .w { font-weight: 700; }
+@media (hover: hover) {
+  html[data-ft~="visuels"] .btrow:hover { background: color-mix(in srgb, var(--fg) 7%, transparent); transform: translateX(3px); }
+  html[data-ft~="visuels"] .btrow:hover .crest { transform: scale(1.15); }
+  html[data-ft~="visuels"] .mcard:hover, html[data-ft~="visuels"] .bt:hover, html[data-ft~="visuels"] .newsitem:hover, html[data-ft~="visuels"] .pulsecard:hover { box-shadow: 0 10px 28px rgba(0, 0, 0, .28); }
+  html[data-ft~="visuels"] a.bt:hover, html[data-ft~="visuels"] .newsitem:hover, html[data-ft~="visuels"] .pulsecard:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--lime) 55%, var(--line)); }
+  html[data-ft~="visuels"] a.bt .btbig { display: inline-block; transition: transform .25s ease; }
+  html[data-ft~="visuels"] a.bt:hover .btbig { transform: scale(1.18) rotate(-6deg); }
+}
+html[data-ft~="visuels"] a.bt, html[data-ft~="visuels"] .newsitem, html[data-ft~="visuels"] .pulsecard { transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+html[data-ft~="visuels"] .mcard:active, html[data-ft~="visuels"] .btrow:active, html[data-ft~="visuels"] a.bt:active { transform: scale(.98); }
+
+/* each page fades in when it opens */
+html[data-ft~="visuels"] #content > .wrap, html[data-ft~="visuels"] #content > main { animation: pagein .32s ease-out both; }
+@keyframes pagein { from { opacity: .001; transform: translateY(6px); } to { opacity: 1; transform: none; } }

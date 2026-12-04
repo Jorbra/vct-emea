@@ -9,6 +9,7 @@ import { EVENT_NAMES } from "../lib/paths.js";
 import { formatMatchTime } from "../lib/schedule.js";
 import { countdownText } from "./matchTime.jsx";
 import { Score, useTeamColor } from "./visual.jsx";
+import { mapSplash } from "./Assets.jsx";
 
 // the last rounds weigh more: a final is the match of the day before a round of 256
 const PARIS_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" });
@@ -45,6 +46,9 @@ export default function FeaturedMatch({ events }) {
   const maps = kind === "live" ? (m.score && m.score.maps) || [] : (m.ex.maps || []).filter((x) => x.a != null);
   const left = m.at && now ? new Date(m.at).getTime() - now : 0;
   const center = kind === "live" ? `${m.score ? m.score.a : 0} : ${m.score ? m.score.b : 0}` : kind === "done" ? `${m.sa} : ${m.sb}` : "vs";
+  // the banner behind (preview "visuels", globals.css): the map being played or the last one, each team's logo faint at its edge
+  const artMap = (kind === "live" ? maps.find((x) => !x.done && x.map) || [...maps].reverse().find((x) => x.map) : [...maps].reverse().find((x) => x.map)) || null;
+  const splash = artMap ? mapSplash(artMap.map) : "";
   const side = (t, s, color) => (
     <div className={"fmteam " + s + (kind === "done" && m.win === s ? " w" : kind === "done" && m.win ? " lo" : "")} style={color ? { "--tc": color } : undefined}>
       <Crest team={t} />
@@ -52,7 +56,12 @@ export default function FeaturedMatch({ events }) {
     </div>
   );
   return (
-    <section className={"featured cut" + (kind === "live" ? " live" : "")} aria-label={tr("Match of the moment")}>
+    <section className={"featured cut" + (kind === "live" ? " live" : "")} data-kind={kind} aria-label={tr("Match of the moment")} style={{ "--ca": ca || undefined, "--cb": cb || undefined }}>
+      <div className="fmart" aria-hidden="true">
+        {splash ? <img className="fmsplash" src={splash} alt="" loading="lazy" decoding="async" /> : null}
+        {m.a.logo ? <img className="fmghost a" src={m.a.logo} alt="" loading="lazy" decoding="async" /> : null}
+        {m.b.logo ? <img className="fmghost b" src={m.b.logo} alt="" loading="lazy" decoding="async" /> : null}
+      </div>
       <div className="fmtop">
         {kind === "live" ? <span className="livebadge">{tr("LIVE")}</span> : <span className="fmkind">{kind === "next" ? tr("Next match") : tr("Latest result")}</span>}
         <span className="fmwhere">{tr(EVENT_NAMES[m.event] || m.event)} · {round}{m.bo ? ` · Bo${m.bo}` : ""}</span>
