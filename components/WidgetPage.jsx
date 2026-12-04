@@ -8,23 +8,41 @@ import { EmeaMark } from "./Brand.jsx";
 import SearchBar from "./SearchBar.jsx";
 import SiteNav from "./SiteNav.jsx";
 
-/** The widget as the phone draws it, from the same data. */
+/** The widget as the phone draws it (the card of the shared Scriptable script), from the same data. */
 function Mock({ data, size }) {
   const tr = useT();
-  const lines = (data.lignes || []).slice(0, size === "small" ? 2 : 3);
-  const live = lines.some((l) => l.live);
+  const c = data.carte || { grand: "VCT EMEA" };
+  const small = size === "small";
+  const logos = (c.logos || []).filter(Boolean);
+  const bg = c.couleurs || ["#5c1320", "#140508"];
   return (
-    <figure className={"wdmock " + size}>
-      <div className="wdhead"><b>VCT</b> <span>EMEA</span>{live && <em>● {tr("LIVE")}</em>}</div>
-      {lines.map((l, i) => (
-        <div key={i} className={"wdline" + (l.live ? " live" : "")}>
-          <small>{l.label}</small>
-          <strong>{l.valeur}</strong>
-          {l.detail && (size !== "small" || i === 0) && <span>{l.detail}</span>}
+    <figure className={"wdmock " + size} style={{ background: `linear-gradient(135deg, ${bg[0]}, ${bg[1]})` }}>
+      {logos.length > 0 && (
+        <div className="wdmark" aria-hidden="true">
+          {c.logos[0] && <img src={c.logos[0]} alt="" className="l" />}
+          {c.logos[1] && <img src={c.logos[1]} alt="" className="r" />}
         </div>
-      ))}
-      {!lines.length && <div className="wdline"><strong>{tr("No match for now")}</strong></div>}
-      <figcaption>{size === "small" ? tr("Small") : tr("Medium")}</figcaption>
+      )}
+      <div className="wdtop">
+        <div><b>{c.surtitre || "VCT EMEA"}</b>{c.sous && !small && <small>{c.sous}</small>}</div>
+        {c.statut && <em>{c.statutLive && <i>● </i>}{c.statut}</em>}
+      </div>
+      <div className="wdbig">
+        {!small && c.logos && c.logos[0] && <img src={c.logos[0]} alt="" />}
+        <strong>{c.grand}</strong>
+        {!small && c.logos && c.logos[1] && <img src={c.logos[1]} alt="" />}
+      </div>
+      <div className="wdval">
+        {c.detail && <span>{c.detail}</span>}
+        {c.valeur && <strong>{c.valeur}</strong>}
+      </div>
+      <div className="wdbot">
+        {small ? <span>{data.maj ? new Date(data.maj).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" }) : ""}</span> : <>
+          <span>{c.basGauche}</span>
+          {c.basDroite && <span className="r">{c.basDroite.label} <b>{c.basDroite.valeur}</b></span>}
+        </>}
+      </div>
+      <figcaption>{small ? tr("Small") : tr("Medium")}</figcaption>
     </figure>
   );
 }
@@ -56,7 +74,7 @@ function Widget({ data, script }) {
           <li>{tr("Copy the script below with the button.")}</li>
           <li>{tr("Open Scriptable, tap + at the top right, paste the script, then name it \"VCT EMEA\" (tap the title at the top).")}</li>
           <li>{tr("Tap ▶ to try it: the widget shows up.")}</li>
-          <li>{tr("Go back to the home screen, press and hold an empty spot, tap + (or Edit then Add a widget) and choose Scriptable, small or medium size.")}</li>
+          <li>{tr("Go back to the home screen, press and hold an empty spot, tap + (or Edit then Add a widget) and choose Scriptable, small, medium or large size.")}</li>
           <li>{tr("Press and hold the new widget, Edit widget, and choose the \"VCT EMEA\" script. Leave \"When interacting\" on \"Open URL\".")}</li>
         </ol>
       </section>

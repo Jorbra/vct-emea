@@ -4,8 +4,7 @@ import assert from "node:assert/strict";
 import { getState, openDb, setMatchTime, setMatchLive } from "../lib/db.js";
 import { saveQualifierScore, setQualifierTeams } from "../lib/qactions.js";
 import { allMatches } from "../lib/matchlist.js";
-import { widgetData, whenText } from "../lib/widget.js";
-import { widgetScript } from "../lib/widgetscript.js";
+import { widgetData, whenText, vctWidgetScript, shortName } from "../lib/widget.js";
 
 const DAY = 86400000;
 
@@ -45,10 +44,57 @@ test("widget: the time of a match, Paris time", () => {
   assert.match(whenText("2026-12-08T17:00:00Z", "fr", now), /^mar\. 8 déc\. · 18:00$/);
 });
 
-test("widget: the Scriptable script reads this site's address", () => {
-  const s = widgetScript("https://vct.example/");
-  assert.ok(s.includes('const API = "https://vct.example/api/widget";'));
+test("widget: the shared Scriptable script reads this site's address", () => {
+  const s = vctWidgetScript("https://vct.example/");
+  assert.ok(s.includes('const SITE = "https://vct.example";'));
+  assert.ok(s.includes('"/api/widget"'));
+  assert.ok(s.includes('["#5c1320","#140508"]'));
+  assert.ok(s.includes("presentLarge") && !s.includes("const CODE"));
   assert.ok(s.includes("refreshAfterDate"));
   assert.ok(s.includes("Script.setWidget"));
   assert.ok(s.includes("presentSmall") && s.includes("presentMedium"));
+});
+
+test("widget: the card, like an app's widget (tags, logos, day and time, latest result)", () => {
+  const db = openDb(":memory:");
+  setQualifierTeams(db, "meq1", Array.from({ length: 8 }, (_, i) => `T${i}`).join("\n"));
+  const ms = allMatches(getState(db)).filter((m) => m.event === "meq1" && m.a && m.b && m.a.name && m.b.name);
+  const now = Date.parse("2026-12-04T10:00:00Z");
+  setMatchTime(db, { event: "meq1", id: ms[0].id, at: new Date(now - DAY).toISOString() });
+  saveQualifierScore(db, { event: "meq1", id: ms[0].id, sa: 1, sb: 0 });
+  // nothing coming: the latest result is the card
+  let c = widgetData(getState(db), { base: "https://x.test", now }).carte;
+  assert.equal(c.statut, "DERNIER RÉSULTAT");
+  assert.equal(c.valeur, "1 – 0");
+  assert.equal(c.basGauche, undefined);
+  assert.deepEqual(c.couleurs, ["#5c1320", "#140508"]);
+  // a match tomorrow at 18:00 Paris time
+  setMatchTime(db, { event: "meq1", id: ms[1].id, at: "2026-12-05T17:00:00Z" });
+  c = widgetData(getState(db), { base: "https://x.test", now }).carte;
+  assert.equal(c.surtitre, "VCT EMEA · ME QUALIFIER 1");
+  assert.equal(c.statut, "PROCHAIN MATCH");
+  assert.equal(c.grand, `${ms[1].a.name} vs ${ms[1].b.name}`);
+  assert.equal(c.detail, "DEMAIN");
+  assert.equal(c.valeur, "18:00");
+  assert.equal(c.basGauche, `DERNIER : ${ms[0].a.name.toUpperCase()} 1–0 ${ms[0].b.name.toUpperCase()}`);
+  assert.equal(c.logos.length, 2);
+  assert.ok(c.sous);
+  // during a match: the score, the red dot, and what comes next
+  setMatchTime(db, { event: "meq1", id: ms[2].id, at: new Date(now - 600000).toISOString() });
+  setMatchLive(db, { event: "meq1", id: ms[2].id, live: true, a: 1, b: 0 });
+  c = widgetData(getState(db), { base: "https://x.test", now }).carte;
+  assert.equal(c.statut, "EN DIRECT");
+  assert.equal(c.statutLive, true);
+  assert.equal(c.valeur, "1 – 0");
+  assert.equal(c.basDroite.label, "ENSUITE");
+  assert.equal(c.basDroite.valeur, `${ms[1].a.name} vs ${ms[1].b.name}`);
+  // nothing at all: still a card
+  assert.ok(widgetData(getState(openDb(":memory:")), { now }).carte.grand);
+});
+
+test("widget: short names on the card", () => {
+  assert.equal(shortName({ name: "Fnatic", tag: "FNC" }), "FNC");
+  assert.equal(shortName({ name: "Aurora Gaming", tag: "" }), "AG");
+  assert.equal(shortName({ name: "Karmine", tag: "" }), "Karmine");
+  assert.equal(shortName(null), "TBD");
 });
