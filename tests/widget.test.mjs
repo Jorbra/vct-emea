@@ -88,6 +88,14 @@ test("widget: the card, like an app's widget (tags, logos, day and time, latest 
   assert.equal(c.valeur, "1 – 0");
   assert.equal(c.basDroite.label, "ENSUITE");
   assert.equal(c.basDroite.valeur, `${ms[1].a.name} vs ${ms[1].b.name}`);
+  // the map being played: its score in big, the series score beside its name
+  const st = getState(db);
+  st.live.meq1[ms[2].id].maps = [{ map: "Bind", a: 13, b: 8, done: true }, { map: "Lotus", a: 9, b: 3, done: false }, { map: "Haven", a: 0, b: 0, done: false }];
+  const d = widgetData(st, { base: "https://x.test", now });
+  assert.equal(d.carte.detail, "LOTUS · SÉRIE 1–0");
+  assert.equal(d.carte.valeur, "9 – 3");
+  assert.match(d.lignes[0].detail, /^Lotus 9–3 · /);
+  assert.equal(widgetData(st, { lang: "en", now }).carte.detail, "LOTUS · SERIES 1–0");
   // nothing at all: still a card
   assert.ok(widgetData(getState(openDb(":memory:")), { now }).carte.grand);
 });
