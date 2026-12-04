@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { getState, openDb, setMatchTime, setMatchLive } from "../lib/db.js";
 import { saveQualifierScore, setQualifierTeams } from "../lib/qactions.js";
 import { allMatches } from "../lib/matchlist.js";
-import { widgetData, whenText, vctWidgetScript, shortName } from "../lib/widget.js";
+import { widgetData, whenText, vctWidgetScript, shortName, fondColor } from "../lib/widget.js";
 
 const DAY = 86400000;
 
@@ -67,7 +67,11 @@ test("widget: the card, like an app's widget (tags, logos, day and time, latest 
   assert.equal(c.statut, "DERNIER RÉSULTAT");
   assert.equal(c.valeur, "1 – 0");
   assert.equal(c.basGauche, undefined);
-  assert.deepEqual(c.couleurs, ["#5c1320", "#140508"]);
+  // the background drawn by the site for that match, dark under the text
+  assert.equal(c.image, `https://x.test/api/widget/fond?e=meq1&id=${ms[0].id}`);
+  assert.deepEqual(c.couleurs, ["#0b0c10", "#050608"]);
+  // no address: no picture, the site's colours
+  assert.deepEqual(widgetData(getState(db), { now }).carte.couleurs, ["#5c1320", "#140508"]);
   // a match tomorrow at 18:00 Paris time
   setMatchTime(db, { event: "meq1", id: ms[1].id, at: "2026-12-05T17:00:00Z" });
   c = widgetData(getState(db), { base: "https://x.test", now }).carte;
@@ -94,10 +98,19 @@ test("widget: the card, like an app's widget (tags, logos, day and time, latest 
   const d = widgetData(st, { base: "https://x.test", now });
   assert.equal(d.carte.detail, "LOTUS · SÉRIE 1–0");
   assert.equal(d.carte.valeur, "9 – 3");
+  assert.equal(d.carte.image, `https://x.test/api/widget/fond?e=meq1&id=${ms[2].id}&map=Lotus`);
   assert.match(d.lignes[0].detail, /^Lotus 9–3 · /);
   assert.equal(widgetData(st, { lang: "en", now }).carte.detail, "LOTUS · SERIES 1–0");
   // nothing at all: still a card
   assert.ok(widgetData(getState(openDb(":memory:")), { now }).carte.grand);
+});
+
+test("widget: a team's colour on the background", () => {
+  assert.equal(fondColor(null, "#123"), "#123");
+  assert.equal(fondColor({ mono: true, primary: [233, 233, 230] }, "#123"), "rgb(70, 74, 84)");
+  // a dark red lifted, a bright yellow toned down
+  assert.equal(fondColor({ primary: [80, 10, 20] }, "#123"), "rgb(190, 24, 48)");
+  assert.equal(fondColor({ primary: [250, 220, 40] }, "#123"), "rgb(190, 167, 30)");
 });
 
 test("widget: short names on the card", () => {
