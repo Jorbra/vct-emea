@@ -57,6 +57,23 @@ test("a page being played: the map being played, its rounds and the players, sid
   assert.deepEqual(s.players.all.map((x) => [x.name, x.side, x.k]), [["p1", "b", 30], ["q1", "a", 19]]);
 });
 
+test("a map written last on the page but first in the tabs (started again): read in the order of the tabs", () => {
+  const blank = (id, map) => `<div class="vm-stats-game " data-game-id="${id}"><div class="score ">0</div><div class="map"><div class="map-name"> ${map} </div></div><div class="score ">0</div></div>`;
+  const html = `<div class="match-header-link-name mod-1"><div class="wf-title-med ">F9</div></div><div class="match-header-link-name mod-2"><div class="wf-title-med ">BAR</div></div>`
+    + `<div class="match-header-vs-score"> <span>0</span> : <span>0</span> </div><div class="match-header-vs-note"> Bo5</div>`
+    + `<a class="vm-stats-gamesnav-item js-map-switch mod-all mod-first" data-game-id="all">All</a><a class="vm-stats-gamesnav-item js-map-switch mod-active   mod-live  " data-game-id="9">1</a>`
+    + `<a class="vm-stats-gamesnav-item js-map-switch      " data-game-id="5">2</a><a class="vm-stats-gamesnav-item js-map-switch      " data-game-id="6">3</a>`
+    + `${blank(5, "Corrode")}<div class="vm-stats-game " data-game-id="all">${row("p1", "AA", 3, 9)}</div>${blank(6, "Sunset")}`
+    + `<div class="vm-stats-game mod-active" data-game-id="9"><div class="score ">1</div><div class="map"><div class="map-name"> Lotus PICK </div></div><div class="score ">7</div>${row("p1", "AA", 3, 9, "sova")}</div>`;
+  const p = parseVlrMatch(html);
+  assert.equal(p.now, "Lotus");
+  assert.deepEqual(p.maps.map((m) => [m.map, m.a, m.b]), [["Lotus", 1, 7], ["Corrode", 0, 0], ["Sunset", 0, 0]]);
+  const s = liveUpdate(null, p, true);
+  assert.equal(s.now, "Lotus");
+  assert.deepEqual(s.maps.map((m) => [m.map, m.a, m.b]), [["Lotus", 7, 1]]);
+  assert.deepEqual(s.players.map.map((x) => [x.name, x.agent, x.k]), [["p1", "sova", 3]]);
+});
+
 test("the matches vlr.gg shows being played are read first, then the one read longest ago; a forgotten live waits", () => {
   const now = Date.parse("2026-11-25T17:00:00Z");
   const items = [1, 2, 3, 4].map((i) => ({ id: `qf-${i}`, a: { name: `A${i}` }, b: { name: `B${i}` }, sa: i === 4 ? 2 : null }));
