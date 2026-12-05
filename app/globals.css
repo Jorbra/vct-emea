@@ -5165,5 +5165,7 @@ html[data-ft~="visuels"] a.bt, html[data-ft~="visuels"] .newsitem, html[data-ft~
 html[data-ft~="visuels"] .mcard:active, html[data-ft~="visuels"] .btrow:active, html[data-ft~="visuels"] a.bt:active { transform: scale(.98); }
 
 /* each page fades in when it opens */
-html[data-ft~="visuels"] #content > .wrap, html[data-ft~="visuels"] #content > main { animation: pagein .32s ease-out both; }
-@keyframes pagein { from { opacity: .001; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+/* opacity only, and no fill: a transform (even a finished, filling one) would make the page the frame of the fixed side menu,
+   which then sits over the content on a wide screen */
+html[data-ft~="visuels"] #content > .wrap, html[data-ft~="visuels"] #content > main { animation: pagein .3s ease-out; }
+@keyframes pagein { from { opacity: .001; } to { opacity: 1; } }
