@@ -12,6 +12,7 @@ import { useFavorites } from "./favorites.js";
 import { teamHref, teamSlug } from "../lib/paths.js";
 import { Score, TeamTick } from "./visual.jsx";
 import { useClock } from "./clock.js";
+import { mapSplash } from "./Assets.jsx";
 
 // The match times and live matches of the event shown, so any match box can show (or, in the editor, set) its own
 // without passing props down.
@@ -363,6 +364,13 @@ export function MatchStrip({ events, Crest, showEvent = false, max = 12, recent 
               <div key={m.event + m.id} className={"mcard" + (m.live ? " live" : "")} role="button" tabIndex={0} aria-label={`${(m.a && m.a.name) || tr("TBD")} vs ${(m.b && m.b.name) || tr("TBD")}`}
                 onClick={() => (open ? open(m.event, m.id) : window.location.assign(m.href))}
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (open) open(m.event, m.id); else window.location.assign(m.href); } }}>
+                {(() => {
+                  // the map being played, or the last one played, faint behind the card (preview "visuel2", globals.css)
+                  const mp = (m.live && m.score ? m.score.maps || [] : recent ? (m.ex && m.ex.maps) || [] : []).filter((x) => x.map);
+                  const last = m.live ? mp.find((x) => !x.done) || mp[mp.length - 1] : mp[mp.length - 1];
+                  const src = last ? mapSplash(last.map) : "";
+                  return src ? <img className="mcart" src={src} alt="" aria-hidden="true" loading="lazy" decoding="async" /> : null;
+                })()}
                 <span className="mctop">
                   {recent ? <span className="mcbadge done">{m.at ? <WhenText iso={m.at} /> : tr("Finished")}</span> : m.live ? <LiveBadge /> : (
                     <span className="mcbadge">{countdown && left > 0 ? <Countdown at={m.at} lang={tr.lang} /> : <WhenText iso={m.at} />}</span>

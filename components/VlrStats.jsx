@@ -7,6 +7,7 @@ import { Flag } from "./TeamCard.jsx";
 import { playerHref } from "../lib/playerstats.js";
 import { AgentList, mapList } from "./Assets.jsx";
 import { RoundStrip } from "./LiveDetail.jsx";
+import { ScoreWorm } from "./Visuel2.jsx";
 import { roundFacts } from "../lib/roundfacts.js";
 
 /** A finished map's rounds one by one and what they tell (preview "rounds2"). */
@@ -24,6 +25,7 @@ function MapRounds({ x, a, b, title = false }) {
     <div className="maprounds">
       {title && <b className="maprname" style={mapList(x.map) ? { "--mapimg": `url(${mapList(x.map)})` } : undefined}>{x.map} <small>{x.a}–{x.b}</small></b>}
       <RoundStrip rnd={x.rnd} a={a} b={b} />
+      <ScoreWorm rnd={x.rnd} a={a} b={b} />
       {notes.length > 0 && <ul className="maprnotes">{notes.map((n) => <li key={n}>{n}</li>)}</ul>}
     </div>
   );

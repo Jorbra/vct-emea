@@ -11,6 +11,7 @@ import { useFavorites } from "./favorites.js";
 import { deviceToken } from "./account.js";
 import { fanToken } from "./Fans.jsx";
 import DailyQuiz from "./DailyQuiz.jsx";
+import { PowerBar, PowerPodium } from "./Visuel2.jsx";
 
 function Top({ title }) {
   const tr = useT();
@@ -53,6 +54,8 @@ function Power({ rows, streaks }) {
         </section>
       )}
       {rows.length === 0 ? <p className="note">{tr("Not enough results yet: 3 series per team at least.")}</p> : (
+        <>
+        <PowerPodium rows={rows} />
         <ol className="powerlist">
           {shown.map((t) => (
             <li key={t.slug} className={fav.has(t.slug) ? "fav" : undefined}>
@@ -64,11 +67,12 @@ function Power({ rows, streaks }) {
               <span className={"pmove" + (t.move > 0 ? " up" : t.move < 0 ? " down" : "")} title={tr("In 7 days")}>
                 {t.move == null ? tr("new") : t.move > 0 ? `▲ ${t.move}` : t.move < 0 ? `▼ ${-t.move}` : "="}
               </span>
-              <span className="pbar" aria-hidden="true"><b style={{ width: `${Math.max(6, Math.round(((t.rating - low) / Math.max(1, top - low)) * 100))}%` }} /></span>
+              <PowerBar t={t} width={Math.max(6, Math.round(((t.rating - low) / Math.max(1, top - low)) * 100))} />
               <span className="prate">{t.rating}</span>
             </li>
           ))}
         </ol>
+        </>
       )}
       
       {rows.length > 30 && <p><button type="button" className="btn" onClick={() => setAll(!all)}>{all ? tr("Show the top 30") : tr("Show all {n} teams", { n: rows.length })}</button></p>}

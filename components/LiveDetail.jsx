@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useT } from "./lang.jsx";
 import { AgentIcon } from "./Assets.jsx";
 import { halfTime, roundStreak, seriesPoint } from "../lib/livemore.js";
+import { ScoreWorm } from "./Visuel2.jsx";
 
 const HOW = { e: "Eliminations", b: "Spike exploded", d: "Spike defused", t: "Time ran out" };
 const short = (t) => (t && (t.tag || t.name)) || "";
@@ -157,6 +158,7 @@ export default function LiveDetail({ detail, a, b, bo = 0, compact = false }) {
         </p>
       )}
       <RoundStrip rnd={shown.rnd} a={a} b={b} live={playing} />
+      <ScoreWorm rnd={shown.rnd} a={a} b={b} />
       <MapNotes rnd={shown.rnd} a={a} b={b} live={playing} />
       {(shown.rnd || []).length > 0 && (
         <p className="ldkey"><span className="rkey-a">■</span> {short(a)} <span className="rkey-b">■</span> {short(b)}<span className="ldkey-new"> · <RoundIcon how="e" /> {tr("Eliminations")} · <RoundIcon how="b" /> {tr("Spike exploded")} · <RoundIcon how="d" /> {tr("Spike defused")} · <RoundIcon how="t" /> {tr("Time ran out")}</span><span className="ldkey-old"> · ✹ {tr("Spike exploded")} · ✂ {tr("Spike defused")} · ⏱ {tr("Time ran out")}</span></p>
