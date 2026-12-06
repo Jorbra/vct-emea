@@ -1,6 +1,6 @@
 "use client";
 
-// The editor's "Sources" screen: paste an event's Toornament, vlr.gg and Liquipedia links, the site follows them at the next round.
+// The editor's "Sources" screen: paste an event's Toornament, vlr.gg and Liquipedia links, the site reads them at once and says what it found.
 import { useState } from "react";
 import { useT } from "./lang.jsx";
 import { EVENT_NAMES } from "../lib/paths.js";
@@ -12,13 +12,21 @@ function Row({ r, call, onDone }) {
   const s = r.set || {};
   const [v, setV] = useState({ toornament: s.toornament || "", vlr: s.vlr || "", stage: s.stage || "", bracket: !!s.bracket, lp: s.lp || "" });
   const [busy, setBusy] = useState(false);
+  const [read, setRead] = useState(null);
   const set = (k) => (e) => setV((x) => ({ ...x, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value }));
-  const save = async (e) => {
-    e.preventDefault();
+  // keep: a stage picked in what was found; the list stays shown meanwhile (the unsaved-changes guard finds its form by the button pressed)
+  const send = async (next, keep = false) => {
     setBusy(true);
-    try { await call("/api/sources", { event: r.event, ...v }); onDone(tr("Saved: the site follows these links from the next round.")); } catch (err) { onDone(tr.server(err.message)); }
+    if (!keep) setRead(null);
+    try {
+      const j = await call("/api/sources", { event: r.event, ...next });
+      setRead(j.read || {});
+      onDone(tr("Saved and read: see what was found under the event."));
+    } catch (err) { onDone(tr.server(err.message)); }
     setBusy(false);
   };
+  const save = (e) => { e.preventDefault(); send(v); };
+  const pickStage = (stage) => { if (busy) return; const next = { ...v, stage }; setV(next); send(next, true); };
   const field = (label, k, placeholder, extra = {}) => (
     <label className="srcf">{label}<input value={v[k]} onChange={set(k)} placeholder={placeholder} {...extra} /></label>
   );
@@ -42,9 +50,36 @@ function Row({ r, call, onDone }) {
       </div>
       <div className="srcact">
         {r.qualifier && <label className="srcbr"><input type="checkbox" checked={v.bracket} onChange={set("bracket")} /> {tr("Bracket from vlr.gg")}</label>}
-        <button type="submit" className="btn pri small" disabled={busy}>{tr("Save")}</button>
+        <button type="submit" className="btn pri small" disabled={busy}>{busy ? tr("Reading…") : tr("Save")}</button>
       </div>
+      {busy && <p className="srcread muted">🔎 {tr("Reading the links…")}</p>}
+      {read && <ReadReport read={read} stage={v.stage} onStage={pickStage} busy={busy} />}
     </form>
+  );
+}
+
+/** What the reads right after saving found: one line per source, and vlr.gg's stages to pick this event's. */
+function ReadReport({ read, stage, onStage, busy }) {
+  const tr = useT();
+  const { vlr, toornament, lp } = read;
+  const bad = (x) => <span className="srcko">⚠️ {tr(x.error)}</span>;
+  if (!vlr && !toornament && !lp) return <p className="srcread muted">{tr("No link to read for this event.")}</p>;
+  return (
+    <div className="srcread">
+      {vlr && (vlr.error ? <p>vlr.gg : {bad(vlr)}</p> : (
+        <p>vlr.gg : <b className={vlr.matches ? "srcok" : "srcko"}>{vlr.matches ? "✅" : "⚠️"} {tr("{n} matches for this event", { n: vlr.matches })}</b> <small className="muted">{tr("({done} finished, {total} on the vlr.gg page)", { done: vlr.done, total: vlr.total })}</small></p>
+      ))}
+      {vlr && !vlr.error && vlr.stages && vlr.stages.length > 0 && (
+        <div className="srcstages">
+          <small className="muted">{vlr.matches ? tr("Stages on vlr.gg:") : tr("No match fits the stage: pick this event's on vlr.gg:")}</small>
+          {vlr.stages.map((s) => (
+            <button key={s.stage} type="button" className={`srcstage${stage && s.stage.toLowerCase().includes(stage.toLowerCase()) ? " on" : ""}`} aria-busy={busy} onClick={() => onStage(s.stage)}>{s.stage} <em>{s.matches}</em></button>
+          ))}
+        </div>
+      )}
+      {toornament && (toornament.error ? <p>Toornament : {bad(toornament)}</p> : <p>Toornament : <b className="srcok">✅ {tr("read, {teams} teams", { teams: toornament.teams })}</b>{toornament.changed ? <small className="muted"> · {tr("{n} changes", { n: toornament.changed })}</small> : null}</p>)}
+      {lp && (lp.error ? <p>Liquipedia : {bad(lp)}</p> : lp.found ? <p>Liquipedia : <b className="srcok">✅ {tr("page found")}</b></p> : <p>Liquipedia : <b className={lp.matches ? "srcok" : "srcko"}>{lp.matches ? "✅" : "⚠️"} {tr("{n} matches", { n: lp.matches })}</b>{lp.changes ? <small className="muted"> · {tr("{n} changes", { n: lp.changes })}</small> : null}</p>)}
+    </div>
   );
 }
 

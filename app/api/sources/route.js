@@ -3,11 +3,13 @@ import { getDb } from "../../../lib/db.js";
 import { saveSource } from "../../../lib/sources.js";
 import { saveItem, readItems } from "../../../lib/lpstore.js";
 import { recordAction } from "../../../lib/undo.js";
+import { readSourcesNow } from "../../../lib/sourcesnow.js";
 import { badRequest, currentEditor, readBody, unauthorised } from "../../../lib/session.js";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
-// POST { event, toornament, vlr, stage, bracket }: where an event's data comes from, as links. Read at the next round.
+// POST { event, toornament, vlr, stage, bracket, lp }: where an event's data comes from, as links. Read at once (what was found comes back as read).
 export async function POST(req) {
   const me = await currentEditor();
   if (!me) return unauthorised();
@@ -21,5 +23,7 @@ export async function POST(req) {
   const meta = readItems("tsync_meta", db)[event];
   if (meta) saveItem("tsync_meta", event, { ...meta, hash: "", at: "" }, db);
   try { recordAction(db, `Sources of ${event}: Toornament ${r.source ? r.source.toornament || "default" : "default"}, vlr.gg ${r.source ? r.source.vlr || "default" : "default"}, Liquipedia ${r.source ? r.source.lp || "default" : "default"}`, me.who || ""); } catch { /* the history is a convenience */ }
-  return NextResponse.json({ ok: true, source: r.source });
+  let read = null;
+  try { read = await readSourcesNow(db, event); } catch (e) { console.log(`[sources] ${event}: ${e.message}`); }
+  return NextResponse.json({ ok: true, source: r.source, read });
 }

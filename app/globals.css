@@ -3481,6 +3481,16 @@ html[data-matchnight="1"] .topbar { box-shadow: 0 2px 0 0 color-mix(in srgb, #ff
 .srcnone em { font-style: normal; text-transform: none; letter-spacing: 0; font-weight: 400; padding: 7px 0; opacity: .7; }
 .srcact { display: flex; align-items: center; gap: 10px; justify-content: flex-end; }
 .srcact .srcbr input { width: auto; }
+/* what the reads right after saving found (Sources) */
+.srcread { grid-column: 1 / -1; display: grid; gap: 4px; margin: 2px 0 0; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--fg) 5%, transparent); font-size: 13px; }
+.srcread p { margin: 0; }
+.srcok { color: #3ecf8e; font-weight: 600; }
+.srcko { color: #f5a524; font-weight: 600; }
+.srcstages { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.srcstage { padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font-size: 12px; cursor: pointer; }
+.srcstage em { font-style: normal; opacity: .6; margin-left: 4px; }
+.srcstage:hover, .srcstage.on { border-color: var(--accent, #3ecf8e); }
+.srcstage.on { background: color-mix(in srgb, var(--accent, #3ecf8e) 18%, transparent); }
 @media (max-width: 1100px) { .srcrow { grid-template-columns: 1fr; } .srcfields { grid-template-columns: 1fr 1fr; } .srcact { justify-content: flex-start; } }
 
 /* round 29: the day's recap page */
