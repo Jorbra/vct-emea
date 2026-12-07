@@ -20,6 +20,7 @@ import { BulkSchedule, ExtraEdit, MatchTimes, RoundTimes, TimeEdit, useMatchTime
 import { eventData, matchesOf } from "../lib/matchlist.js";
 import VALORANT_PLAYERS from "../lib/valorant-players.json"; // refreshed with: npm run players
 import VALORANT_TEAMS from "../lib/valorant-teams.json"; // refreshed with: npm run teams
+import ReadingBadge from "./ReadingBadge.jsx";
 import { COUNTRIES } from "../lib/countries.js"; // country menus (flagcdn codes); any other code already stored is added on the fly
 import { bracketDraw, calc, needWins, parseRoster, parseStaff, placedInRound, rosterEntry, planBracket, planSwiss, records, result, rankTeams, standing, swissDraw } from "../lib/tournament.js";
 
@@ -1330,6 +1331,7 @@ function AdminView({ initial, isAdmin, denied = "", start }) {
           <button className="btn" onClick={logout}>{tr("Sign out")}</button>
         </div>
       </header>
+      <ReadingBadge />
       <nav className="evnav" aria-label={tr("Circuit")}>
       <div className="nav1" role="tablist" aria-label={tr("Circuit")}>
         <button type="button" className="navhome" data-guard-leave title={tr("Editor home")} aria-label={tr("Editor home")} aria-current={home ? "page" : undefined} onClick={goHome}>
