@@ -5,7 +5,8 @@
 // with nothing new. Asks the server every 3 s while the tab is shown.
 import { useEffect, useRef, useState } from "react";
 import { useT } from "./lang.jsx";
-import { phaseOf } from "../lib/readingphase.js";
+import { labelOf, phaseOf } from "../lib/readingphase.js";
+import { EVENT_NAMES } from "../lib/paths.js";
 
 const NAMES = { lp: "Liquipedia", vlr: "vlr.gg" };
 const EVERY = 3000;
@@ -15,6 +16,8 @@ const ago = (ms, tr) => (ms < 60000 ? tr("{n} s ago", { n: Math.max(1, Math.roun
 
 export default function ReadingBadge() {
   const tr = useT();
+  // what a read is, in words: "MENA Qualifier Playoffs", "EU Qualifier 1: Team A – Team B", "team Team A"...
+  const say = (w) => { const l = labelOf(w, (e) => tr(EVENT_NAMES[e] || e)); return l ? tr(l[0], l[1]) : ""; };
   const [data, setData] = useState(null);
   const [notices, setNotices] = useState([]);
   const last = useRef({});
@@ -35,7 +38,7 @@ export default function ReadingBadge() {
               const p = phaseOf(j[s], j.now);
               // a read seen going on is over: say so for a few seconds
               if (last.current[s] === "reading" && p === "done") {
-                const n = { id: `${s}-${j.now}`, s, ok: !j[s] || j[s].ok !== false };
+                const n = { id: `${s}-${j.now}`, s, ok: !j[s] || j[s].ok !== false, what: j[s] && j[s].what };
                 setNotices((x) => [...x, n]);
                 setTimeout(() => setNotices((x) => x.filter((y) => y.id !== n.id)), NOTICE);
               }
@@ -60,18 +63,18 @@ export default function ReadingBadge() {
         const p = phaseOf(r, now);
         if (p === "idle") return <span key={s} className="lecpill idle">{name} · {tr("not read yet")}</span>;
         if (p === "reading") return (
-          <span key={s} className="lecpill on" title={r.what || ""}>
-            <i className="lecdot" /> {tr("Reading {site}…", { site: name })}{r.what ? <small> {r.what}</small> : null}
+          <span key={s} className="lecpill on" title={say(r.what)}>
+            <i className="lecdot" /> {tr("Reading {site}…", { site: name })}{say(r.what) ? <b> {say(r.what)}</b> : null}
           </span>
         );
         return (
-          <span key={s} className={`lecpill${r.ok === false ? " bad" : ""}`} title={r.error || r.what || ""}>
-            {r.ok === false ? "⚠️" : "✓"} {tr("{site}: last read {when}", { site: name, when: ago(now - Date.parse(r.end || r.at), tr) })}
+          <span key={s} className={`lecpill${r.ok === false ? " bad" : ""}`} title={r.error || ""}>
+            {r.ok === false ? "⚠️" : "✓"} {tr("{site}: last read {when}", { site: name, when: ago(now - Date.parse(r.end || r.at), tr) })}{say(r.what) ? <small> · {say(r.what)}</small> : null}
           </span>
         );
       })}
       {notices.map((n) => (
-        <span key={n.id} className={`lecdone${n.ok ? "" : " bad"}`}>{n.ok ? "✅" : "⚠️"} {tr(n.ok ? "Reading {site} finished" : "Reading {site} ended with an error", { site: NAMES[n.s] })}</span>
+        <span key={n.id} className={`lecdone${n.ok ? "" : " bad"}`}>{n.ok ? "✅" : "⚠️"} {tr(n.ok ? "Reading {site} finished" : "Reading {site} ended with an error", { site: NAMES[n.s] })}{say(n.what) ? ` · ${say(n.what)}` : ""}</span>
       ))}
     </div>
   );
