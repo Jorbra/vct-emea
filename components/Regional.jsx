@@ -190,8 +190,8 @@ export default function Regional({ event = "tr", data, tab }) {
             <li>{tr("2 GSL Groups")}</li>
             <li>{tr("4 Team Double-Elimination bracket")}
               <ul>
-                <li>{tr("All matches (excl. Grand Final) are Bo3")}</li>
-                <li>{tr("Grand Final is Bo5")}</li>
+                <li>{tr("All matches (excl. Lower Final and Grand Final) are Bo3")}</li>
+                <li>{tr("Lower Final and Grand Final are Bo5")}</li>
               </ul>
             </li>
           </ul>
@@ -199,7 +199,8 @@ export default function Regional({ event = "tr", data, tab }) {
           <ul className="fmt">
             <li>{tr("Single-Elimination bracket")}
               <ul>
-                <li>{tr("All matches are Bo5")}</li>
+                <li>{tr("All matches (excl. Grand Final) are Bo3")}</li>
+                <li>{tr("Grand Final is Bo5")}</li>
                 <li>{tr("The Grand Final is played offline.")}</li>
               </ul>
             </li>

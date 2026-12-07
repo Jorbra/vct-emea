@@ -67,7 +67,7 @@ function ReadReport({ read, stage, onStage, busy }) {
   return (
     <div className="srcread">
       {vlr && (vlr.error ? <p>vlr.gg : {bad(vlr)}</p> : (
-        <p>vlr.gg : <b className={vlr.matches ? "srcok" : "srcko"}>{vlr.matches ? "✅" : "⚠️"} {tr("{n} matches for this event", { n: vlr.matches })}</b> <small className="muted">{tr("({done} finished, {total} on the vlr.gg page)", { done: vlr.done, total: vlr.total })}</small></p>
+        <p>vlr.gg : <b className={vlr.matches ? "srcok" : "srcko"}>{vlr.matches ? "✅" : "⚠️"} {tr("{n} matches for this event", { n: vlr.matches })}</b> <small className="muted">{tr("({done} finished, {total} on the vlr.gg page)", { done: vlr.done, total: vlr.total })}</small>{vlr.placed ? <b className="srcok"> · {tr("{n} things put on the site", { n: vlr.placed })}</b> : <small className="muted"> · {tr("nothing new for the site")}</small>}</p>
       ))}
       {vlr && !vlr.error && vlr.stages && vlr.stages.length > 0 && (
         <div className="srcstages">

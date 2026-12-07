@@ -839,7 +839,9 @@ test("regional playoffs storage: default teams, opening matches, scores, stale s
   for (const [id, [a, b]] of Object.entries(open)) assert.equal(setRegionalMatch(db, { event: "tr", id, a, b }).ok, true);
   assert.equal(saveRegionalScore(db, { event: "tr", id: "ga-w", sa: 2, sb: 0 }).ok, false); // teams not known yet
   for (const g of ["ga", "gb"]) for (const k of ["o1", "o2", "w", "e", "d"]) assert.equal(saveRegionalScore(db, { event: "tr", id: `${g}-${k}`, sa: 2, sb: 0 }).ok, true);
-  for (const id of ["ub1", "ub2", "ubf", "lbs", "lbf"]) assert.equal(saveRegionalScore(db, { event: "tr", id, sa: 2, sb: 1 }).ok, true);
+  for (const id of ["ub1", "ub2", "ubf", "lbs"]) assert.equal(saveRegionalScore(db, { event: "tr", id, sa: 2, sb: 1 }).ok, true);
+  assert.equal(saveRegionalScore(db, { event: "tr", id: "lbf", sa: 2, sb: 1 }).ok, false); // the Lower Final is Bo5
+  assert.equal(saveRegionalScore(db, { event: "tr", id: "lbf", sa: 3, sb: 1 }).ok, true);
   assert.equal(saveRegionalScore(db, { event: "tr", id: "gf", sa: 2, sb: 0 }).ok, false); // the final is Bo5
   assert.equal(saveRegionalScore(db, { event: "tr", id: "gf", sa: 3, sb: 0 }).ok, true);
   s = getState(db, dir);
@@ -909,7 +911,7 @@ test("Türkiye Qualifier 1 / 2: own brackets, their top 2 fill the Qualifier Pla
   assert.equal(getState(db, dir).regional.tr.teams[slot - 1].name, "Typed");
 });
 
-test("MENA Qualifier Playoffs: 4 qualified teams, North Africa and Middle East semifinals, all Bo5, winner to the Kickoff", async () => {
+test("MENA Qualifier Playoffs: 4 qualified teams, North Africa and Middle East semifinals Bo3, Grand Final Bo5, winner to the Kickoff", async () => {
   const { buildRegional, regPlaces, regIds, regSlots, isOpening } = await import("../lib/regional.js");
   const { openDb, getState } = await import("../lib/db.js");
   const { setRegionalTeam, setRegionalMatch, saveRegionalScore } = await import("../lib/ractions.js");
@@ -919,7 +921,10 @@ test("MENA Qualifier Playoffs: 4 qualified teams, North Africa and Middle East s
   const draw = { sf1: { a: 3, b: 4 }, sf2: { a: 1, b: 2 } }; // NA #1 v #2, ME #1 v #2
   let b = buildRegional(draw, {}, "mena");
   assert.deepEqual([b.byId.sf1.a, b.byId.sf1.b, b.byId.sf2.a, b.byId.sf2.b], [3, 4, 1, 2]);
-  assert.ok(Object.values(b.byId).every((m) => m.bo === 5));
+  assert.deepEqual([b.byId.sf1.bo, b.byId.sf2.bo, b.byId.gf.bo], [3, 3, 5]);
+  b = buildRegional(draw, { sf1: { a: 3, b: 4, sa: 1, sb: 2 }, sf2: { a: 1, b: 2, sa: 2, sb: 1 }, gf: { a: 4, b: 1, sa: 3, sb: 0 } }, "mena");
+  assert.deepEqual(regPlaces(b), [4, 1, 3, 2]);
+  // an archived season's Bo5 semifinals (3-1, 3-2) still read
   b = buildRegional(draw, { sf1: { a: 3, b: 4, sa: 1, sb: 3 }, sf2: { a: 1, b: 2, sa: 3, sb: 2 }, gf: { a: 4, b: 1, sa: 3, sb: 0 } }, "mena");
   assert.deepEqual(regPlaces(b), [4, 1, 3, 2]);
   // stored: default places, scores, the winner sent to the Kickoff "MENA Qualifier" place; Türkiye untouched
@@ -934,9 +939,9 @@ test("MENA Qualifier Playoffs: 4 qualified teams, North Africa and Middle East s
   assert.equal(setRegionalMatch(db, { event: "mena", id: "sf1", a: 3, b: 4 }).ok, true);
   assert.equal(setRegionalMatch(db, { event: "mena", id: "sf2", a: 1, b: 3 }).ok, false); // NA #1 already plays sf1
   assert.equal(setRegionalMatch(db, { event: "mena", id: "sf2", a: 1, b: 2 }).ok, true);
-  assert.equal(saveRegionalScore(db, { event: "mena", id: "sf1", sa: 2, sb: 0 }).ok, false); // Bo5
-  assert.equal(saveRegionalScore(db, { event: "mena", id: "sf1", sa: 3, sb: 1 }).ok, true);
-  assert.equal(saveRegionalScore(db, { event: "mena", id: "sf2", sa: 3, sb: 1 }).ok, true);
+  assert.equal(saveRegionalScore(db, { event: "mena", id: "sf1", sa: 3, sb: 1 }).ok, false); // semifinals are Bo3
+  assert.equal(saveRegionalScore(db, { event: "mena", id: "sf1", sa: 2, sb: 1 }).ok, true);
+  assert.equal(saveRegionalScore(db, { event: "mena", id: "sf2", sa: 2, sb: 0 }).ok, true);
   assert.equal(saveRegionalScore(db, { event: "mena", id: "gf", sa: 0, sb: 3 }).ok, true);
   s = getState(db, dir);
   assert.equal(s.kickoff.teams.find((t) => t.source === "MENA Qualifier").name, "ME One");
@@ -1186,7 +1191,7 @@ test("live matches and the flat match list of every event", async () => {
   const k = Object.fromEntries(matchesOf("kickoff", eventData(st, "kickoff")).map((m) => [m.id, m.bo]));
   assert.deepEqual([k["u1-1"], k.u4, k.m5, k.l6], [3, 5, 5, 5]); // finals are Bo5
   assert.equal(matchesOf("q1", eventData(st, "q1"))[0].bo, 1); // Round of 64: Bo1
-  assert.equal(matchesOf("mena", eventData(st, "mena"))[0].bo, 5);
+  assert.deepEqual(matchesOf("mena", eventData(st, "mena")).map((m) => m.bo), [3, 3, 5]); // semifinals Bo3, Grand Final Bo5
 });
 
 test("MENA open qualifiers (ME / NA 1-2): own pages and addresses, each winner fills its MENA Qualifier Playoffs place", async () => {
@@ -1279,7 +1284,7 @@ test("clearing a match removes its score, hand-picked teams, time, live flag and
   noExtras("kickoff", "u3-1");
   // regional opening match
   assert.equal(setRegionalMatch(db, { event: "mena", id: "sf1", a: 1, b: 2 }).ok, true);
-  assert.equal(saveRegionalScore(db, { event: "mena", id: "sf1", sa: 3, sb: 0 }).ok, true);
+  assert.equal(saveRegionalScore(db, { event: "mena", id: "sf1", sa: 2, sb: 0 }).ok, true);
   assert.equal(clearMatch(db, { event: "mena", id: "sf1" }).ok, true);
   const r = getRegional(db, "mena");
   assert.equal(r.manual.sf1, undefined);
