@@ -34,3 +34,14 @@ test("the matches already read get their maps from the read kept, once", () => {
   assert.deepEqual(JSON.parse(rowOf(db, "eA-f").maps), maps);
   assert.equal(backfillMaps(db, "playoffs", items, seen), 0);
 });
+
+test("a match the state already shows with its maps asks nothing of the database", () => {
+  const db = openDb(":memory:");
+  let reads = 0;
+  const prepare = db.prepare;
+  db.prepare = (sql) => { reads += 1; return prepare(sql); };
+  const items = [{ id: "eA-f", sa: 2, sb: 0 }];
+  const seen = { "playoffs:eA-f": { full: true, extra } };
+  assert.equal(backfillMaps(db, "playoffs", items, seen, { "eA-f": { maps } }), 0);
+  assert.equal(reads, 0);
+});
