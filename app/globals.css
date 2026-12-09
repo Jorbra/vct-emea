@@ -5243,3 +5243,24 @@ html[data-ft~="visuel2"] .mcart { display: block; position: absolute; inset: 0; 
 .lecdone.bad { background: color-mix(in srgb, #f5a524 18%, transparent); border-color: #f5a524; }
 @keyframes lecin { from { opacity: 0; transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { .lecdot, .lecdone { animation: none; } }
+
+/* ---- preview "visuel3" (components/Visuel3.jsx, lib/apercu.js): an event's records, a tag on close series, the initials of a
+   team with no logo on a colour of its own. Hidden until the preview is on. */
+.evrecords, .sertag, .crini { display: none; }
+html[data-ft~="visuel3"] .evrecords { display: block; margin: 18px 0; }
+html[data-ft~="visuel3"] .recgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+html[data-ft~="visuel3"] .rectile { display: grid; gap: 4px; align-content: start; padding: 12px 14px; border: 1px solid var(--line, rgba(255,255,255,.08)); border-radius: 12px;
+  background: var(--surface, rgba(255,255,255,.03)); min-width: 0; }
+html[data-ft~="visuel3"] .rectile .reclabel { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; opacity: .7; }
+html[data-ft~="visuel3"] .rectile .recbig { font-size: 24px; white-space: nowrap; line-height: 1.1; font-variant-numeric: tabular-nums; }
+html[data-ft~="visuel3"] .rectile small { font-size: 12px; opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-ft~="visuel3"] .rectile.close .recbig { color: var(--accent, #c6f432); }
+html[data-ft~="visuel3"] .rectile.stomp .recbig { color: #ff6b6b; }
+html[data-ft~="visuel3"] .sertag { display: inline-block; justify-self: start; align-self: start; width: max-content; margin: 2px 0 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .02em; }
+html[data-ft~="visuel3"] .sertag.dec { background: color-mix(in srgb, var(--accent, #c6f432) 18%, transparent); color: var(--accent, #c6f432); }
+html[data-ft~="visuel3"] .sertag.ot { background: rgba(255, 159, 67, .18); color: #ffa94d; }
+html[data-ft~="visuel3"] .deflogo { container-type: inline-size; }
+html[data-ft~="visuel3"] .deflogo img { display: none; }
+html[data-ft~="visuel3"] .crini { display: grid; place-items: center; width: 100%; height: 100%; aspect-ratio: 1; border-radius: 28%;
+  background: linear-gradient(145deg, hsl(var(--ch) 60% 46%), hsl(var(--ch) 55% 30%)); color: #fff; font-weight: 800; font-size: 36cqi;
+  letter-spacing: .02em; line-height: 1; text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }

@@ -8,6 +8,8 @@ export const DEFAULT_LOGO = "/brand/default-team.png";
 import { OWN_LOGO as OWN, crestSrc } from "../lib/maj40.js";
 export { crestSrc };
 
+// a colour of its own for each team name, always the same (preview "visuel3")
+const hueOf = (name) => { let h = 0; for (const c of String(name || "")) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 const initialsOf = (t) => (t && t.name && (t.tag || t.name.slice(0, 2).toUpperCase()).slice(0, 3)) || "?";
 
 export function Crest({ team }) {
@@ -35,6 +37,8 @@ export function Crest({ team }) {
   return (
     <div className="crest logo deflogo" title={team.name}>
       <img src={DEFAULT_LOGO} alt={initialsOf(team)} loading="lazy" decoding="async" />
+      {/* preview "visuel3": the initials on a colour of their own instead of the default logo (globals.css) */}
+      <span className="crini" aria-hidden="true" style={{ "--ch": hueOf(team.name) }}>{initialsOf(team)}</span>
     </div>
   );
 }

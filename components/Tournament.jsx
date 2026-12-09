@@ -27,6 +27,7 @@ import { TYPE_LABEL } from "../lib/einfo.js";
 import { MatchStrip, MatchTimes, Schedule, When, useLiveScore } from "./matchTime.jsx";
 import { eventData, matchesOf } from "../lib/matchlist.js";
 import EventStats from "./EventStats.jsx";
+import { EventRecords } from "./Visuel3.jsx";
 import { knownPlayer } from "../lib/playerstats.js";
 import { MatchModalProvider } from "./MatchModal.jsx";
 import { BracketTools } from "./Round8Bits.jsx";
@@ -773,6 +774,7 @@ function TournamentView({ initial, start, archive }) {
           {event === "playoffs" && tab === "swiss" && swissPanel}
           {event === "playoffs" && tab === "bracket" && bracketPanel}
           {event === "playoffs" && tab === "stats" && statsPanel}
+          {tab === "overview" && <EventRecords state={initial} event={event} />}
           {tab !== "swiss" && tab !== "bracket" && <EventStats state={initial} event={event} known={(name) => !archive && knownPlayer(initial, name)} />}
         </main>
 

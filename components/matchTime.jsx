@@ -13,6 +13,7 @@ import { teamHref, teamSlug } from "../lib/paths.js";
 import { Score, TeamTick } from "./visual.jsx";
 import { useClock } from "./clock.js";
 import { mapSplash } from "./Assets.jsx";
+import { SeriesTag } from "./Visuel3.jsx";
 
 // The match times and live matches of the event shown, so any match box can show (or, in the editor, set) its own
 // without passing props down.
@@ -379,6 +380,7 @@ export function MatchStrip({ events, Crest, showEvent = false, max = 12, recent 
                 </span>
                 {showEvent && <span className="mcev">{EVENT_SHORT[m.event]}</span>}
                 <span className="mcr">{label(m)}</span>
+                {recent ? <SeriesTag m={m} maps={(m.ex && m.ex.maps) || []} /> : null}
                 {line(m.a, recent ? sideScore(m, "a", m.sa) : m.live && m.score ? m.score.a : null, recent && m.win === "a", recent && m.win === "b")}
                 {line(m.b, recent ? sideScore(m, "b", m.sb) : m.live && m.score ? m.score.b : null, recent && m.win === "b", recent && m.win === "a")}
                 {(() => {
