@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import PlayerPage from "../../../components/PlayerPage";
@@ -75,11 +76,15 @@ function load(slug, update = false) {
   };
 }
 
+// one visit asks for the profile twice (the page title, then the page): it is worked out once
+const loadOnce = cache(load);
+
 /** A person's page (/player/derke): team, numbers, matches and what Liquipedia says. Everyone can have one: players, coaches, staff. */
 export default async function Page({ params, searchParams }) {
   const { slug } = await params;
-  const profile = load(slug, (await searchParams).maj === "1");
-  if (!profile) notFound();
+  const found = loadOnce(slug, (await searchParams).maj === "1");
+  if (!found) notFound();
+  const profile = { ...found };
   readSoon();
   // the team's matches still to come or being played, for the band under the card
   const state = getState(getDb());
@@ -96,9 +101,9 @@ export default async function Page({ params, searchParams }) {
   );
 }
 
-export async function generateMetadata({ params }) {
+export async function generateMetadata({ params, searchParams }) {
   const { slug } = await params;
-  const p = load(slug);
+  const p = loadOnce(slug, (await searchParams).maj === "1");
   if (!p) return { title: "VCT EMEA" };
   return { alternates: { canonical: `/player/${encodeURIComponent(String(slug))}` }, ...sharedPreview({ title: [p.name, p.team, "VCT EMEA"].filter(Boolean).join(" · "), description: [p.realName, p.team].filter(Boolean).join(" · "), image: p.teamOnSite && p.teamLogo ? p.teamLogo : "/brand/emea-icon.png" }) };
 }
