@@ -2255,6 +2255,8 @@ test("formats of the visitor's language, and one line per stay at a team", async
   assert.match(moneyText("$1,000,000", "fr").replace(/\s/g, " "), /1 000 000 .?\$/);
   assert.match(moneyText("$6,650.78", "fr").replace(/\s/g, " "), /6 650,78 .?\$/);
   assert.match(moneyText("$2,250,000 USD", "fr").replace(/\s/g, " "), /2 250 000/);
+  // no thin space between thousands: the site's font has none, it showed as "1000000"
+  assert.ok(!moneyText("$1,000,000", "fr").includes("\u202f"));
   assert.equal(moneyText("-", "fr"), "-");
   assert.equal(moneyText("", "fr"), "");
   // Derke: player, then inactive, then gone: one stay. Another stay later stays apart.

@@ -3,11 +3,12 @@ import StatsPage from "../../components/StatsPage";
 import { getDb, getState } from "../../lib/db.js";
 import { LANG_COOKIE, normLang } from "../../lib/i18n.js";
 import { workSoon } from "../../lib/readsoon.js";
-import { eventsWithDetails, extraStats, readDetails, tournamentStats } from "../../lib/tstats.js";
+import { eventsWithDetails, extraStats, latestEvent, readDetails, tournamentStats } from "../../lib/tstats.js";
 import { agentMapTable, playersInForm } from "../../lib/round10.js";
 import { keepFor } from "../../lib/keep.js";
 
 export const dynamic = "force-dynamic";
+
 export const metadata = { title: "Stats · VCT EMEA", description: "Classement des joueurs, des équipes et des cartes des tournois du VCT EMEA, d'après vlr.gg." };
 
 export default async function Page({ searchParams }) {
@@ -15,7 +16,8 @@ export default async function Page({ searchParams }) {
   const db = getDb();
   const events = eventsWithDetails(db);
   const asked = String((await searchParams).e || "");
-  const event = events.includes(asked) ? asked : events[0] || "";
+  // with no event asked for: the one whose latest match was played last (not the first in the list, an older one)
+  const event = events.includes(asked) ? asked : latestEvent(events, getState(db).times, Date.now());
   // the tables of an event: several seconds of work over the season, kept 5 minutes (lib/keep.js)
   const stats = event ? await keepFor(`stats:${event}`, 300000, async () => {
     const s = tournamentStats(getState(db), readDetails(db, event));

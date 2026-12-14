@@ -5264,3 +5264,17 @@ html[data-ft~="visuel3"] .deflogo img { display: none; }
 html[data-ft~="visuel3"] .crini { display: grid; place-items: center; width: 100%; height: 100%; aspect-ratio: 1; border-radius: 28%;
   background: linear-gradient(145deg, hsl(var(--ch) 60% 46%), hsl(var(--ch) 55% 30%)); color: #fff; font-weight: 800; font-size: 36cqi;
   letter-spacing: .02em; line-height: 1; text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+
+/* ——— Fiche joueur sur téléphone : le haut de la fiche ne déborde plus (le bouton d'alertes, la carte et la dernière
+   statistique étaient coupés à droite). Le logo passe au-dessus, le reste prend toute la largeur. ——— */
+.thead > div:not(.crest) { min-width: 0; }
+@media (max-width: 559px) {
+  .thead.pcard { flex-wrap: wrap; }
+  .thead.pcard > div:not(.crest) { flex: 1 1 100%; }
+}
+
+/* ——— Les onglets en lien (le choix du tournoi sur Stats et sur la page d'une carte) ont l'air d'onglets, comme les autres :
+   ils n'avaient aucun style (des liens bleus collés, sans montrer lequel est affiché). ——— */
+.tabs a.tablink { display: inline-flex; align-items: center; font: 600 13px var(--font-body); color: var(--link); background: var(--surface); border: 1px solid var(--line); border-bottom: 0; padding: 7px 13px; border-radius: 3px 3px 0 0; }
+.tabs a.tablink:hover { color: var(--fg); background: var(--surface-2); }
+.tabs a.tablink[aria-selected="true"] { color: var(--fg); background: var(--surface-2); box-shadow: inset 0 -3px 0 var(--lime); }
