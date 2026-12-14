@@ -38,9 +38,11 @@ export function CountUp({ value, ms = 1100 }) {
 }
 
 /** The home banner: the maps' art crossfading behind, the season's numbers, the main links. */
-export function HomeHero({ events = [] }) {
+export function HomeHero({ events = [], pool = null }) {
   const tr = useT();
-  const shots = useMemo(() => POOL.map((m) => ({ map: m, src: mapSplash(m) })).filter((x) => x.src), []);
+  // the maps really played this season (the most played first), else the fixed list
+  const list = pool && pool.length ? pool : POOL;
+  const shots = useMemo(() => list.map((m) => ({ map: m, src: mapSplash(m) })).filter((x) => x.src), [list.join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
   // the slides shown so far (i: the one on screen); the one before is kept only once the show has moved
   const [step, setStep] = useState(0);
   const i = shots.length ? step % shots.length : 0;

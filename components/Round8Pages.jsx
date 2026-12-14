@@ -147,7 +147,8 @@ function HallOfFame({ seasons }) {
           <h2>{s.name} {s.current && <small className="note">({tr("current season")})</small>}</h2>
           <div className="pcardnums weeknums">
             <div><b>{s.strongest || "–"}</b><span>{tr("Strongest team")}</span></div>
-            <div><b>{s.mvp ? s.mvp.name : "–"}</b><span>{s.mvp ? tr("MVP {n} times", { n: s.mvp.n }) : "MVP"}</span></div>
+            {s.mvp || !s.best ? <div><b>{s.mvp ? s.mvp.name : "–"}</b><span>{s.mvp ? tr("MVP {n} times", { n: s.mvp.n }) : "MVP"}</span></div>
+              : <div><b><a href={`/player/${s.best.slug}`}>{s.best.name}</a></b><span>{tr("Best player")} · {Number(s.best.r).toFixed(2)}</span></div>}
             <div><b>{s.matches}</b><span>{tr("Matches played")}</span></div>
           </div>
           {s.honours.length === 0 ? <p className="note">{tr("No event finished yet.")}</p> : (

@@ -27,6 +27,7 @@ import MatchDay from "./MatchDay.jsx";
 import { Spotlight, ThemeSuggest } from "./Round13.jsx";
 import { InForm, Records } from "./Round21.jsx";
 import { HomeHero } from "./Round22.jsx";
+import { playedMapPool } from "../lib/schedule.js";
 import { HomePodium } from "./Round23.jsx";
 import Stories from "./Stories.jsx";
 import { HomeCustomize, HomePoll } from "./Round8Bits.jsx";
@@ -180,6 +181,7 @@ function HomeView({ initial, spot = [], form = [], podium = [], elo = {} }) {
     times: (initial.times && initial.times[e]) || {}, live: (initial.live && initial.live[e]) || {},
     extra: (initial.extra && initial.extra[e]) || {}, stream: (initial.info && initial.info[e] && initial.info[e].stream) || "",
   })), [initial]);
+  const heroPool = useMemo(() => playedMapPool(initial), [initial]); // the banner shows the maps really played
   useAutoRefresh(60000);
 
   const REGION = { q1: "eu", q2: "eu", playoffs: "eu", trq1: "tr", trq2: "tr", tr: "tr", meq1: "mena", meq2: "mena", naq1: "mena", naq2: "mena", mena: "mena", kickoff: "emea", gc: "gc" };
@@ -223,7 +225,7 @@ function HomeView({ initial, spot = [], form = [], podium = [], elo = {} }) {
       <Stories events={matchEvents} />
       <HomeCustomize />
       <MatchDay events={matchEvents} />
-      <div data-block="hero"><HomeHero events={matchEvents} /><div className="h22install"><InstallButton /></div></div>
+      <div data-block="hero"><HomeHero events={matchEvents} pool={heroPool} /><div className="h22install"><InstallButton /></div></div>
       <div data-block="today" className="mobonly"><TodayCarousel events={matchEvents} /></div>
       <div className="homehead" data-block="live">
         <FeaturedMatch events={matchEvents} />
