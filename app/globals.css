@@ -5443,3 +5443,87 @@ html[data-ft~="refonte2"] .searchbar { border-radius: 14px; }
 @media (prefers-reduced-motion: reduce) {
   html[data-ft~="refonte2"] :is(.mcard, .evcard, .nextcard, .newsitem, .rectile, .agcard, .mapcard, .tlcard):hover { transform: none; }
 }
+
+/* ════════ Refonte 3 (aperçu « refonte3 », qui allume aussi « refonte » et « refonte2 ») ════════
+   La refonte 2 poussée jusqu'à la mise en page : un grand bandeau d'accueil plein écran, des tuiles de raccourcis en
+   couleur, des fiches joueur et équipe en grand, des chiffres géants en dégradé, la grille des équipes du Kickoff en
+   grandes tuiles, des cartes de tournoi coiffées d'une bande de couleur, des icônes de navigation dans des pastilles.
+   Seulement de l'apparence : aucun bloc ni donnée en moins, et sans l'aperçu rien ne change. */
+:root[data-ft~="refonte3"] { --rf3-glow: 0 0 0 1px color-mix(in srgb, var(--rf2-b) 35%, transparent), 0 24px 60px -28px color-mix(in srgb, var(--rf2-a) 70%, transparent); }
+
+/* l'accueil : le bandeau en grand, son titre et ses chiffres en géant */
+html[data-ft~="refonte3"] .hero22 { min-height: 420px; align-items: end; border-radius: 28px; }
+@media (min-width: 760px) {
+  html[data-ft~="refonte3"] .hero22 { grid-template-columns: minmax(0, 1fr); align-content: end; }
+  html[data-ft~="refonte3"] .hero22 .h22nums { justify-self: start; }
+}
+/* (le voile reste sombre, même en thème clair : le texte blanc est posé sur une photo) */
+html[data-ft~="refonte3"] .hero22 .h22shade { background: linear-gradient(0deg, rgba(7, 9, 15, .92) 0%, rgba(7, 9, 15, .45) 55%, transparent 100%), linear-gradient(90deg, rgba(7, 9, 15, .7), transparent 70%); }
+html[data-ft~="refonte3"] .hero22 .h22title { font-size: clamp(38px, 5.6vw, 68px); line-height: .98; }
+html[data-ft~="refonte3"] .hero22 .h22body { padding: 8px 6px; max-width: 780px; }
+html[data-ft~="refonte3"] .h22nums > div { min-width: 118px; padding: 14px 16px; border-radius: 16px; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+html[data-ft~="refonte3"] .h22nums b { font-size: 38px; background: var(--rf2-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* les titres de section de l'accueil : plus grands */
+html[data-ft~="refonte3"] .wrap.home h2:not(.h22title) { font-size: 26px; }
+
+/* les tuiles de raccourcis : chacune sa couleur, l'icône en grand */
+html[data-ft~="refonte3"] .bento { gap: 14px; }
+html[data-ft~="refonte3"] .bento :is(.bt-games, .bt-power, .bt-fantasy) { position: relative; overflow: hidden; border: 0; min-height: 130px; color: #fff; }
+html[data-ft~="refonte3"] .bento .bt-games { background: linear-gradient(140deg, #6d28d9, #a21caf); }
+html[data-ft~="refonte3"] .bento .bt-power { background: linear-gradient(140deg, #0e7490, #2563eb); }
+html[data-ft~="refonte3"] .bento .bt-fantasy { background: linear-gradient(140deg, #4d7c0f, #0f766e); }
+html[data-ft~="refonte3"] .bento :is(.bt-games, .bt-power, .bt-fantasy) :is(span, small, p) { color: rgba(255, 255, 255, .82); }
+html[data-ft~="refonte3"] .bento :is(.bt-games, .bt-power, .bt-fantasy)::after {
+  content: ""; position: absolute; inset: auto -30px -40px auto; width: 140px; height: 140px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, .22), transparent 70%); pointer-events: none;
+}
+html[data-ft~="refonte3"] .bento :is(.bt-games, .bt-power, .bt-fantasy):hover { transform: translateY(-3px); box-shadow: 0 22px 44px -20px rgba(0, 0, 0, .8); }
+
+/* les équipes du Kickoff : de grandes tuiles, le logo en avant */
+html[data-ft~="refonte3"] .kslot { grid-template-columns: 44px minmax(0, 1fr); padding: 12px 14px; min-height: 76px; border-radius: 16px; }
+html[data-ft~="refonte3"] .kslot .crest { width: 44px; height: 44px; }
+html[data-ft~="refonte3"] .kslot .kname { font-family: var(--font-display); font-size: 15px; line-height: 1.15; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+html[data-ft~="refonte3"] .kslot:hover { border-color: transparent; box-shadow: var(--rf3-glow); transform: translateY(-2px); }
+
+/* les cartes de tournoi : une bande de couleur en haut */
+html[data-ft~="refonte3"] .evcard { position: relative; overflow: hidden; padding-top: 22px; }
+html[data-ft~="refonte3"] .evcard::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 5px; background: var(--rf2-grad); }
+html[data-ft~="refonte3"] .evcard.done::before { background: linear-gradient(90deg, color-mix(in srgb, var(--muted) 70%, transparent), transparent); }
+html[data-ft~="refonte3"] .evcard:hover { box-shadow: var(--rf3-glow); }
+
+/* les fiches joueur et équipe : en grand, le nom en dégradé, les chiffres géants */
+html[data-ft~="refonte3"] .thead.pcard { min-height: 260px; border-radius: 26px; padding: 26px 28px; }
+html[data-ft~="refonte3"] .thead.teamhero { border-radius: 26px; }
+html[data-ft~="refonte3"] .thead.pcard.withagent { min-height: 280px; }
+html[data-ft~="refonte3"] .thead :is(.pname, .tname, h2) { font-size: clamp(30px, 4vw, 48px); line-height: 1; }
+html[data-ft~="refonte3"] .pcardnums { gap: 8px 30px; margin: 16px 0 10px; }
+html[data-ft~="refonte3"] .pcardnums b { font-family: var(--font-display); font-size: 40px; background: var(--rf2-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+html[data-ft~="refonte3"] .pcardnums span { letter-spacing: .14em; }
+/* les cases de chiffres sous les fiches : chiffre géant */
+html[data-ft~="refonte3"] .stat b, html[data-ft~="refonte3"] .stat strong { font-family: var(--font-display); font-size: 32px; }
+
+/* la navigation : chaque icône dans une pastille */
+@media (min-width: 1100px) {
+  html[data-ft~="refonte3"] .sitenav a { gap: 12px; padding: 7px 10px; }
+  html[data-ft~="refonte3"] .sitenav a .navicon { box-sizing: content-box; padding: 6px; border-radius: 9px; background: color-mix(in srgb, var(--fg) 6%, transparent); }
+  html[data-ft~="refonte3"] .sitenav a:hover .navicon { background: color-mix(in srgb, var(--rf2-b) 22%, transparent); color: var(--rf2-b); }
+  html[data-ft~="refonte3"] .sitenav a[aria-current="page"] .navicon { background: rgba(6, 16, 22, .18); }
+}
+
+/* thème clair : les fiches et le bandeau gardent leur lisibilité */
+:root[data-ft~="refonte3"][data-theme="light"] .pcardnums b { background: var(--rf2-text); -webkit-background-clip: text; background-clip: text; }
+@media (prefers-color-scheme: light) { :root[data-ft~="refonte3"]:not([data-theme="dark"]) .pcardnums b { background: var(--rf2-text); -webkit-background-clip: text; background-clip: text; } }
+
+/* téléphone : le bandeau reste raisonnable, les tuiles sur deux colonnes */
+@media (max-width: 759px) {
+  html[data-ft~="refonte3"] .hero22 { min-height: 0; border-radius: 22px; }
+  html[data-ft~="refonte3"] .hero22 .h22title { font-size: 34px; }
+  html[data-ft~="refonte3"] .h22nums > div { min-width: 0; padding: 10px; }
+  html[data-ft~="refonte3"] .h22nums b { font-size: 28px; }
+  html[data-ft~="refonte3"] .thead.pcard { min-height: 0; padding: 18px; border-radius: 20px; }
+  html[data-ft~="refonte3"] .pcardnums b { font-size: 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-ft~="refonte3"] :is(.bt-games, .bt-power, .bt-fantasy, .kslot):hover { transform: none; }
+}
