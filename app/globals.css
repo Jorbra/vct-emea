@@ -5337,8 +5337,10 @@ html[data-ft~="refonte"] .searchbar, html[data-ft~="refonte"] .searchbar input {
 html[data-ft~="refonte"] h2 { letter-spacing: .02em; }
 /* grand écran : la colonne de navigation */
 @media (min-width: 1100px) {
-  html[data-ft~="refonte"] body:has(.sitenav) { padding-inline-start: 248px; }
-  html[data-ft~="refonte"] .sitenav { width: 248px; padding: 18px 14px; background: color-mix(in srgb, var(--surface) 82%, var(--bg)); border-inline-end: 1px solid var(--line); }
+  /* la colonne fait 248 px, puis 32 px d’espace avant le contenu (comme le site d’origine) ; le menu réduit garde ses réglages */
+  html[data-ft~="refonte"]:not([data-nav="mini"]) body:has(.sitenav) { padding-inline-start: calc(248px + 32px); padding-inline-end: 32px; }
+  html[data-ft~="refonte"]:not([data-nav="mini"]) .sitenav { width: 248px; }
+  html[data-ft~="refonte"] .sitenav { padding: 18px 14px; background: color-mix(in srgb, var(--surface) 82%, var(--bg)); border-inline-end: 1px solid var(--line); }
   html[data-ft~="refonte"] .sitenav a { border-radius: 10px; padding: 9px 12px; font-weight: 500; }
   html[data-ft~="refonte"] .sitenav a[aria-current="page"] { color: var(--fg); background: color-mix(in srgb, var(--lime) 14%, var(--surface-2)); box-shadow: none; font-weight: 600; }
   html[data-ft~="refonte"] .sitenav a[aria-current="page"] .navicon { color: var(--lime-text); opacity: 1; }
@@ -5357,23 +5359,23 @@ html[data-ft~="refonte"] h2 { letter-spacing: .02em; }
    pleine. Rien n'est retiré : seules des règles d'apparence, et sans l'aperçu rien ne change. */
 :root[data-ft~="refonte2"] {
   --font-display: var(--ff-chakra, "Chakra Petch"), var(--ff-barlow-cond, "Barlow Condensed"), sans-serif;
-  --rf2-a: #8b5cf6; --rf2-b: #22d3ee;
-  --rf2-grad: linear-gradient(100deg, var(--lime) 0%, var(--rf2-b) 55%, var(--rf2-a) 100%);
+  /* un seul accent : le vert du site et ses nuances (plus de violet ni de cyan, jugés trop multicolores) */
+  --rf2-a: color-mix(in srgb, var(--lime) 45%, #10141f); --rf2-b: var(--lime);
+  --rf2-grad: linear-gradient(100deg, var(--lime) 0%, color-mix(in srgb, var(--lime) 70%, #ffffff) 100%);
   --rf-r: 18px;
   --rf2-text: var(--rf2-grad);
 }
 /* thème clair : le texte en dégradé plus foncé, lisible sur le blanc */
-:root[data-ft~="refonte2"][data-theme="light"] { --rf2-text: linear-gradient(100deg, #3f7d00 0%, #0e7490 55%, #6d28d9 100%); }
-@media (prefers-color-scheme: light) { :root[data-ft~="refonte2"]:not([data-theme="dark"]) { --rf2-text: linear-gradient(100deg, #3f7d00 0%, #0e7490 55%, #6d28d9 100%); } }
+:root[data-ft~="refonte2"][data-theme="light"] { --rf2-text: linear-gradient(100deg, #3f6f00 0%, #1d2a10 100%); }
+@media (prefers-color-scheme: light) { :root[data-ft~="refonte2"]:not([data-theme="dark"]) { --rf2-text: linear-gradient(100deg, #3f6f00 0%, #1d2a10 100%); } }
 :root[data-ft~="refonte2"]:not([data-palette]):not([data-theme="light"]) { --bg: #07090f; --surface: #10141f; --surface-2: #171d2b; --line: #232b3d; }
 @media (prefers-color-scheme: light) { :root[data-ft~="refonte2"]:not([data-palette]):not([data-theme="dark"]) { --bg: #eef1f7; --line: #d6dce8; } }
 :root[data-ft~="refonte2"][data-theme="light"]:not([data-palette]) { --bg: #eef1f7; --line: #d6dce8; }
 /* le fond : une grille très fine, deux halos colorés */
 html[data-ft~="refonte2"] body {
   background:
-    radial-gradient(900px 520px at 85% -120px, color-mix(in srgb, var(--rf2-a) 16%, transparent), transparent 70%),
-    radial-gradient(800px 480px at 0% 0%, color-mix(in srgb, var(--lime) 11%, transparent), transparent 70%),
-    radial-gradient(700px 500px at 50% 110%, color-mix(in srgb, var(--rf2-b) 8%, transparent), transparent 70%),
+    radial-gradient(900px 520px at 85% -120px, color-mix(in srgb, var(--lime) 7%, transparent), transparent 70%),
+    radial-gradient(800px 480px at 0% 0%, color-mix(in srgb, var(--lime) 5%, transparent), transparent 70%),
     linear-gradient(color-mix(in srgb, var(--fg) 3.5%, transparent) 1px, transparent 1px) 0 0 / 44px 44px,
     linear-gradient(90deg, color-mix(in srgb, var(--fg) 3.5%, transparent) 1px, transparent 1px) 0 0 / 44px 44px,
     var(--bg);
@@ -5469,14 +5471,12 @@ html[data-ft~="refonte3"] .wrap.home h2:not(.h22title) { font-size: 26px; }
 
 /* les tuiles de raccourcis : chacune sa couleur, l'icône en grand */
 html[data-ft~="refonte3"] .bento { gap: 14px; }
-html[data-ft~="refonte3"] .bento :is(.bt-games, .bt-power, .bt-fantasy) { position: relative; overflow: hidden; border: 0; min-height: 130px; color: #fff; }
-html[data-ft~="refonte3"] .bento .bt-games { background: linear-gradient(140deg, #6d28d9, #a21caf); }
-html[data-ft~="refonte3"] .bento .bt-power { background: linear-gradient(140deg, #0e7490, #2563eb); }
-html[data-ft~="refonte3"] .bento .bt-fantasy { background: linear-gradient(140deg, #4d7c0f, #0f766e); }
-html[data-ft~="refonte3"] .bento :is(.bt-games, .bt-power, .bt-fantasy) :is(span, small, p) { color: rgba(255, 255, 255, .82); }
+html[data-ft~="refonte3"] .bento :is(.bt-games, .bt-power, .bt-fantasy) { position: relative; overflow: hidden; min-height: 130px; }
+html[data-ft~="refonte3"] .bento :is(.bt-games, .bt-power, .bt-fantasy) { background: linear-gradient(150deg, color-mix(in srgb, var(--lime) 14%, var(--surface-2)), var(--surface) 70%); border: 1px solid color-mix(in srgb, var(--lime) 28%, var(--line)); color: var(--fg); }
+html[data-ft~="refonte3"] .bento :is(.bt-games, .bt-power, .bt-fantasy) :is(span, small, p) { color: var(--muted); }
 html[data-ft~="refonte3"] .bento :is(.bt-games, .bt-power, .bt-fantasy)::after {
   content: ""; position: absolute; inset: auto -30px -40px auto; width: 140px; height: 140px; border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, .22), transparent 70%); pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--lime) 22%, transparent), transparent 70%); pointer-events: none;
 }
 html[data-ft~="refonte3"] .bento :is(.bt-games, .bt-power, .bt-fantasy):hover { transform: translateY(-3px); box-shadow: 0 22px 44px -20px rgba(0, 0, 0, .8); }
 
