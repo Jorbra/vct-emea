@@ -5349,3 +5349,97 @@ html[data-ft~="refonte"] h2 { letter-spacing: .02em; }
   html[data-ft~="refonte"] .mtabs { border-radius: 22px; background: color-mix(in srgb, var(--surface) 88%, transparent); }
   html[data-ft~="refonte"] .tabs { width: auto; }
 }
+
+/* ════════ Refonte 2 (aperçu « refonte2 », qui allume aussi « refonte ») ════════
+   Un style beaucoup plus marqué, posé sur la refonte : police de titres Chakra Petch (plus « esport »), un deuxième
+   accent violet-cyan à côté du vert, un fond à grille et halos, des grands titres en dégradé, des cartes en verre avec
+   un liseré lumineux, des titres de section soulignés, des tableaux à lignes alternées, une navigation à pastille
+   pleine. Rien n'est retiré : seules des règles d'apparence, et sans l'aperçu rien ne change. */
+:root[data-ft~="refonte2"] {
+  --font-display: var(--ff-chakra, "Chakra Petch"), var(--ff-barlow-cond, "Barlow Condensed"), sans-serif;
+  --rf2-a: #8b5cf6; --rf2-b: #22d3ee;
+  --rf2-grad: linear-gradient(100deg, var(--lime) 0%, var(--rf2-b) 55%, var(--rf2-a) 100%);
+  --rf-r: 18px;
+  --rf2-text: var(--rf2-grad);
+}
+/* thème clair : le texte en dégradé plus foncé, lisible sur le blanc */
+:root[data-ft~="refonte2"][data-theme="light"] { --rf2-text: linear-gradient(100deg, #3f7d00 0%, #0e7490 55%, #6d28d9 100%); }
+@media (prefers-color-scheme: light) { :root[data-ft~="refonte2"]:not([data-theme="dark"]) { --rf2-text: linear-gradient(100deg, #3f7d00 0%, #0e7490 55%, #6d28d9 100%); } }
+:root[data-ft~="refonte2"]:not([data-palette]):not([data-theme="light"]) { --bg: #07090f; --surface: #10141f; --surface-2: #171d2b; --line: #232b3d; }
+@media (prefers-color-scheme: light) { :root[data-ft~="refonte2"]:not([data-palette]):not([data-theme="dark"]) { --bg: #eef1f7; --line: #d6dce8; } }
+:root[data-ft~="refonte2"][data-theme="light"]:not([data-palette]) { --bg: #eef1f7; --line: #d6dce8; }
+/* le fond : une grille très fine, deux halos colorés */
+html[data-ft~="refonte2"] body {
+  background:
+    radial-gradient(900px 520px at 85% -120px, color-mix(in srgb, var(--rf2-a) 16%, transparent), transparent 70%),
+    radial-gradient(800px 480px at 0% 0%, color-mix(in srgb, var(--lime) 11%, transparent), transparent 70%),
+    radial-gradient(700px 500px at 50% 110%, color-mix(in srgb, var(--rf2-b) 8%, transparent), transparent 70%),
+    linear-gradient(color-mix(in srgb, var(--fg) 3.5%, transparent) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, color-mix(in srgb, var(--fg) 3.5%, transparent) 1px, transparent 1px) 0 0 / 44px 44px,
+    var(--bg);
+  background-attachment: fixed;
+}
+/* les titres : Chakra Petch, le grand titre en dégradé, les titres de section soulignés d'un trait en dégradé */
+html[data-ft~="refonte2"] :is(h1, h2, h3.sub) { font-family: var(--font-display); letter-spacing: -.005em; }
+html[data-ft~="refonte2"] h1 { font-weight: 700; text-transform: uppercase; letter-spacing: .01em; }
+html[data-ft~="refonte2"] .topbar h1 > span { background: var(--rf2-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
+html[data-ft~="refonte2"] .h22title {
+  background: var(--rf2-grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+html[data-ft~="refonte2"] .h22title { font-size: clamp(30px, 4.6vw, 46px); line-height: 1.02; }
+html[data-ft~="refonte2"] :is(.wrap, main) h2:not(.h22title) { text-transform: uppercase; font-size: 22px; padding-bottom: 8px; position: relative; }
+html[data-ft~="refonte2"] :is(.wrap, main) h2:not(.h22title)::after {
+  content: ""; position: absolute; inset-inline-start: 0; bottom: 0; width: 56px; height: 3px; border-radius: 3px; background: var(--rf2-grad);
+}
+/* les cartes : du verre, un liseré lumineux en haut, elles se soulèvent au survol */
+/* (les cartes qui ont une image de fond, fiche joueur ou équipe, tournoi, carte, agent, gardent leur fond : seuls le liseré et l’ombre changent) */
+html[data-ft~="refonte2"] :is(.mcard, .livecard, .pickem, .recordbox, .trend, .einfo, .tablewrap, .nextcard,
+  .groups .groupbox, .newsitem, .calday, .schd, .nextm, .bbox, .sbox, .kbox, .stat, .pulsecard, .evnav, .predm, .bcase, .acctbox, .mm,
+  .rectile, .pod23info, .homenext, .pulse, .tlcard, .hof, .bt) {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface-2) 70%, transparent), color-mix(in srgb, var(--surface) 92%, transparent));
+}
+html[data-ft~="refonte2"] :is(.mcard, .livecard, .pickem, .recordbox, .trend, .einfo, .tablewrap, .evcard, .nextcard, .thead, .recapteam,
+  .groups .groupbox, .newsitem, .calday, .schd, .nextm, .bbox, .sbox, .kbox, .stat, .pulsecard, .evnav, .predm, .bcase, .acctbox, .mm,
+  .rectile, .h22nums > div, .pod23info, .homenext, .pulse, .agcard, .mapcard, .tlcard, .hof, .bt) {
+  border: 1px solid color-mix(in srgb, var(--fg) 8%, var(--line));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fg) 7%, transparent), 0 18px 40px -24px rgba(0, 0, 0, .8);
+}
+html[data-ft~="refonte2"] :is(.mcard, .evcard, .nextcard, .newsitem, .rectile, .agcard, .mapcard, .tlcard) { transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+html[data-ft~="refonte2"] :is(.mcard, .evcard, .nextcard, .newsitem, .rectile, .agcard, .mapcard, .tlcard):hover {
+  transform: translateY(-2px); border-color: color-mix(in srgb, var(--rf2-b) 45%, var(--line));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fg) 9%, transparent), 0 22px 44px -22px color-mix(in srgb, var(--rf2-a) 45%, transparent);
+}
+html[data-ft~="refonte2"] .featured, html[data-ft~="refonte2"] .hero22 { border-radius: 24px; border: 1px solid color-mix(in srgb, var(--rf2-b) 30%, var(--line)); box-shadow: 0 30px 70px -36px color-mix(in srgb, var(--rf2-a) 60%, transparent); }
+/* les chiffres en avant : en vert, la police des titres */
+html[data-ft~="refonte2"] .h22nums b, html[data-ft~="refonte2"] .pcardnums b { font-family: var(--font-display); }
+/* les boutons : le principal en dégradé lumineux */
+html[data-ft~="refonte2"] .btn { border-radius: 12px; font-weight: 600; }
+html[data-ft~="refonte2"] .btn.pri { background: var(--rf2-grad); color: #061016; border: 0; box-shadow: 0 10px 26px -10px color-mix(in srgb, var(--rf2-b) 70%, transparent); }
+html[data-ft~="refonte2"] .btn.pri:hover { filter: brightness(1.08); }
+/* les onglets : la pastille affichée en dégradé */
+html[data-ft~="refonte2"] .tabs { border-radius: 14px; background: color-mix(in srgb, var(--surface) 80%, transparent); }
+html[data-ft~="refonte2"] :is(.tabs button, .tabs a.tablink)[aria-selected="true"] { background: var(--rf2-grad); color: #061016; font-weight: 700; }
+/* les tableaux : en-tête teinté, lignes alternées, ligne survolée allumée */
+html[data-ft~="refonte2"] th { background: color-mix(in srgb, var(--rf2-a) 9%, var(--surface-2)); color: color-mix(in srgb, var(--fg) 75%, var(--muted)); border-bottom-color: color-mix(in srgb, var(--rf2-a) 30%, var(--line)); }
+html[data-ft~="refonte2"] tbody tr:nth-child(even) > td { background: color-mix(in srgb, var(--fg) 2.5%, transparent); }
+html[data-ft~="refonte2"] tbody tr:hover > td { background: color-mix(in srgb, var(--rf2-b) 7%, transparent); }
+/* la barre du haut : un fin trait en dégradé dessous */
+html[data-ft~="refonte2"] .topbar { border-bottom: 0; box-shadow: 0 1px 0 color-mix(in srgb, var(--fg) 6%, transparent); position: relative; }
+html[data-ft~="refonte2"] .searchbar { border-radius: 14px; }
+/* grand écran : la navigation, une pastille pleine en dégradé pour la page affichée */
+@media (min-width: 1100px) {
+  html[data-ft~="refonte2"] .sitenav { background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 92%, transparent), color-mix(in srgb, var(--bg) 92%, transparent)); border-inline-end: 1px solid color-mix(in srgb, var(--fg) 7%, var(--line)); }
+  html[data-ft~="refonte2"] .sitenav .navgroup { font-family: var(--font-display); letter-spacing: .14em; color: color-mix(in srgb, var(--rf2-b) 60%, var(--muted)); }
+  html[data-ft~="refonte2"] .sitenav a[aria-current="page"] { background: var(--rf2-grad); color: #061016; font-weight: 700; box-shadow: 0 8px 22px -12px color-mix(in srgb, var(--rf2-b) 80%, transparent); }
+  html[data-ft~="refonte2"] .sitenav a[aria-current="page"] .navicon { color: #061016; }
+}
+/* téléphone : la barre du bas flottante, l'onglet affiché en dégradé */
+@media (max-width: 759px) {
+  html[data-ft~="refonte2"] .mtabs { border: 1px solid color-mix(in srgb, var(--fg) 10%, var(--line)); box-shadow: 0 16px 40px -14px rgba(0, 0, 0, .8); }
+  html[data-ft~="refonte2"] .mtab.on { color: var(--fg); }
+  html[data-ft~="refonte2"] .mtab.on svg { color: var(--rf2-b); }
+  html[data-ft~="refonte2"] .h22title { font-size: 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-ft~="refonte2"] :is(.mcard, .evcard, .nextcard, .newsitem, .rectile, .agcard, .mapcard, .tlcard):hover { transform: none; }
+}

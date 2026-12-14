@@ -68,6 +68,7 @@ export default async function RootLayout({ children }) {
   // an editor who asked to see the site as a visitor (editor, "New things in preview") gets only what is open to everyone
   const asVisitor = jar.get("vct-visitor-view")?.value === "1";
   try { ft = shownApercu(getDb(), admin && !asVisitor); } catch { /* no database yet: none */ }
+  if (ft.includes("refonte2") && !ft.includes("refonte")) ft.push("refonte"); // refonte 2 is drawn on top of the first one
   return (
     <html lang={lang} dir={isRtl(lang) ? "rtl" : "ltr"} data-period={periodOf()} data-ft={ft.join(" ")} className={`${barlow.variable} ${barlowCond.variable} ${nunito.variable} ${inter.variable} ${chakra.variable}`} suppressHydrationWarning>
       <head>
