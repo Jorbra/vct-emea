@@ -5278,3 +5278,74 @@ html[data-ft~="visuel3"] .crini { display: grid; place-items: center; width: 100
 .tabs a.tablink { display: inline-flex; align-items: center; font: 600 13px var(--font-body); color: var(--link); background: var(--surface); border: 1px solid var(--line); border-bottom: 0; padding: 7px 13px; border-radius: 3px 3px 0 0; }
 .tabs a.tablink:hover { color: var(--fg); background: var(--surface-2); }
 .tabs a.tablink[aria-selected="true"] { color: var(--fg); background: var(--surface-2); box-shadow: inset 0 -3px 0 var(--lime); }
+
+/* ════════ Refonte (aperçu « refonte ») ════════
+   Un design plus net : des fonds plus profonds, le texte en Inter, des cartes arrondies à ombre douce (plus de coins
+   coupés), des onglets en pastilles, une colonne de navigation repensée et une barre du haut en verre. Tout est fait
+   par des règles posées par-dessus : aucune page ni donnée ne change, et sans l'aperçu le site reste tel quel. */
+:root[data-ft~="refonte"]:not([data-palette]) {
+  --bg: #0a0d13; --surface: #121722; --surface-2: #1a2130; --line: #252e3e;
+  --fg: #edf1f7; --muted: #8b95a7; --link: #8ab4ff;
+}
+:root[data-ft~="refonte"][data-theme="light"]:not([data-palette]) {
+  --bg: #f3f5f9; --surface: #ffffff; --surface-2: #edf0f5; --line: #dce2ea;
+  --fg: #141821; --muted: #5d6675; --link: #1d5fd1;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-ft~="refonte"]:not([data-theme="dark"]):not([data-palette]) {
+    --bg: #f3f5f9; --surface: #ffffff; --surface-2: #edf0f5; --line: #dce2ea;
+    --fg: #141821; --muted: #5d6675; --link: #1d5fd1;
+  }
+}
+:root[data-ft~="refonte"] {
+  --font-body: var(--ff-inter, "Inter"), system-ui, sans-serif;
+  --rf-r: 14px;
+  --rf-shadow: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 10px 28px -16px rgba(0, 0, 0, .7);
+}
+:root[data-ft~="refonte"][data-theme="light"] { --rf-shadow: 0 1px 2px rgba(20, 30, 50, .06), 0 10px 26px -18px rgba(20, 30, 50, .25); }
+html[data-ft~="refonte"] body {
+  background:
+    radial-gradient(1200px 520px at 70% -180px, color-mix(in srgb, var(--lime) 9%, transparent), transparent 70%),
+    radial-gradient(900px 480px at -10% 10%, color-mix(in srgb, var(--link) 7%, transparent), transparent 70%),
+    var(--bg) fixed;
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+}
+/* les cartes : arrondies, une ombre douce, plus de coins coupés */
+html[data-ft~="refonte"] :is(.cut, .btn.pri, .evcard, .nextcard, .featured, .thead.teamhero, .thead.pcard, .recapteam) { clip-path: none; }
+html[data-ft~="refonte"] :is(.mcard, .livecard, .pickem, .recordbox, .trend, .einfo, .tablewrap, .evcard, .nextcard, .featured, .thead, .recapteam,
+  .groups .groupbox, .newsitem, .calday, .schd, .nextm, .bbox, .sbox, .kbox, .stat, .pulsecard, .evnav, .predm, .bcase, .acctbox, .searchres, .mm,
+  .rectile, .h22nums > div, .pod23info, .homenext, .pulse, .agcard, .mapcard, .tlcard) {
+  border-radius: var(--rf-r); border-color: var(--line); box-shadow: var(--rf-shadow);
+}
+html[data-ft~="refonte"] :is(.mcard, .evcard, .nextcard, .newsitem, .rectile):hover { border-color: color-mix(in srgb, var(--lime) 35%, var(--line)); }
+html[data-ft~="refonte"] .featured { border-radius: 20px; overflow: hidden; }
+/* les boutons et les pastilles */
+html[data-ft~="refonte"] .btn { border-radius: 10px; }
+html[data-ft~="refonte"] .btn.pri { border-radius: 10px; box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--lime) 70%, transparent); }
+html[data-ft~="refonte"] :is(.mcchip, .daychip, .chip, .tag, .badge, .livebadge, .sertag) { border-radius: 999px; }
+/* les onglets : des pastilles, celle affichée allumée */
+html[data-ft~="refonte"] .tabs { gap: 6px; border-bottom: 0; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; width: fit-content; max-width: 100%; }
+html[data-ft~="refonte"] :is(.tabs button, .tabs a.tablink) { border: 0; border-radius: 9px; background: transparent; color: var(--muted); padding: 7px 14px; }
+html[data-ft~="refonte"] :is(.tabs button, .tabs a.tablink):hover { color: var(--fg); background: var(--surface-2); }
+html[data-ft~="refonte"] :is(.tabs button, .tabs a.tablink)[aria-selected="true"] { color: var(--lime-ink); background: var(--lime); box-shadow: none; }
+/* la barre du haut : du verre, un trait fin dessous */
+html[data-ft~="refonte"] .topbar { background: color-mix(in srgb, var(--bg) 72%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+html[data-ft~="refonte"] .topbar::before { display: none; }
+html[data-ft~="refonte"] .searchbar, html[data-ft~="refonte"] .searchbar input { border-radius: 12px; }
+/* les titres : un petit repère vert devant les titres de section */
+html[data-ft~="refonte"] h2 { letter-spacing: .02em; }
+/* grand écran : la colonne de navigation */
+@media (min-width: 1100px) {
+  html[data-ft~="refonte"] body:has(.sitenav) { padding-inline-start: 248px; }
+  html[data-ft~="refonte"] .sitenav { width: 248px; padding: 18px 14px; background: color-mix(in srgb, var(--surface) 82%, var(--bg)); border-inline-end: 1px solid var(--line); }
+  html[data-ft~="refonte"] .sitenav a { border-radius: 10px; padding: 9px 12px; font-weight: 500; }
+  html[data-ft~="refonte"] .sitenav a[aria-current="page"] { color: var(--fg); background: color-mix(in srgb, var(--lime) 14%, var(--surface-2)); box-shadow: none; font-weight: 600; }
+  html[data-ft~="refonte"] .sitenav a[aria-current="page"] .navicon { color: var(--lime-text); opacity: 1; }
+  html[data-ft~="refonte"] .sitenav .navbrand { padding: 4px 12px 20px; }
+}
+/* téléphone : la barre d'onglets du bas, plus nette */
+@media (max-width: 759px) {
+  html[data-ft~="refonte"] .mtabs { border-radius: 22px; background: color-mix(in srgb, var(--surface) 88%, transparent); }
+  html[data-ft~="refonte"] .tabs { width: auto; }
+}
