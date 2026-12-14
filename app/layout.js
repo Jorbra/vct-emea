@@ -68,6 +68,7 @@ export default async function RootLayout({ children }) {
   // an editor who asked to see the site as a visitor (editor, "New things in preview") gets only what is open to everyone
   const asVisitor = jar.get("vct-visitor-view")?.value === "1";
   try { ft = shownApercu(getDb(), admin && !asVisitor); } catch { /* no database yet: none */ }
+  if (ft.includes("refonte4") && !ft.includes("refonte3")) ft.push("refonte3"); // refonte 4 finishes refonte 3
   if (ft.includes("refonte3") && !ft.includes("refonte2")) ft.push("refonte2"); // refonte 3 is drawn on top of refonte 2
   if (ft.includes("refonte2") && !ft.includes("refonte")) ft.push("refonte"); // refonte 2 is drawn on top of the first one
   return (

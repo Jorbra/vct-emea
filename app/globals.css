@@ -5527,3 +5527,49 @@ html[data-ft~="refonte3"] .stat b, html[data-ft~="refonte3"] .stat strong { font
 @media (prefers-reduced-motion: reduce) {
   html[data-ft~="refonte3"] :is(.bt-games, .bt-power, .bt-fantasy, .kslot):hover { transform: none; }
 }
+
+/* ════════ Refonte 4 (aperçu « refonte4 », qui allume aussi les refontes 1 à 3) : les finitions des pages ════════
+   Les grands titres tiennent sur deux lignes, les onglets de section des tournois en pastilles, le calendrier en cases
+   arrondies (aujourd'hui entouré d'un anneau en dégradé, les jours chargés en cyan), le top 10 des stats en barres
+   dégradées avec le podium en or, argent et bronze, une barre de défilement fine aux couleurs du site, un anneau de
+   focus net pour le clavier. Seulement de l'apparence : sans l'aperçu, rien ne change. */
+
+/* les grands titres de page : plus petits, deux lignes au plus pour les longs noms de tournoi */
+html[data-ft~="refonte4"] .topbar h1 { font-size: clamp(22px, 2.3vw, 32px); line-height: 1.08; flex: 1 1 0; min-width: 260px; }
+@media (max-width: 759px) { html[data-ft~="refonte4"] .topbar h1 { font-size: 22px; max-width: none; } }
+
+/* les onglets de section d'un tournoi (Aperçu, Phase suisse, Tableau…) : des pastilles, celle affichée en dégradé */
+html[data-ft~="refonte4"] .nav4 { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px; width: fit-content; max-width: 100%; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--surface) 80%, transparent); }
+html[data-ft~="refonte4"] .nav4 button { border: 0; border-radius: 10px; padding: 8px 15px; background: transparent; color: var(--muted); font-weight: 600; box-shadow: none; }
+html[data-ft~="refonte4"] .nav4 button:hover { color: var(--fg); background: var(--surface-2); }
+html[data-ft~="refonte4"] .nav4 button[aria-selected="true"] { background: var(--rf2-grad); color: #061016; }
+
+/* le calendrier : des cases arrondies, aujourd'hui entouré, les jours chargés en cyan */
+html[data-ft~="refonte4"] .calday { border-radius: 12px; min-height: 66px; transition: border-color .15s ease; }
+html[data-ft~="refonte4"] .calday.has { border-color: color-mix(in srgb, var(--rf2-b) 55%, var(--line)); }
+html[data-ft~="refonte4"] .calday.has.h1 { background: color-mix(in srgb, var(--rf2-b) 9%, var(--surface)); }
+html[data-ft~="refonte4"] .calday.has.h2 { background: color-mix(in srgb, var(--rf2-b) 18%, var(--surface)); }
+html[data-ft~="refonte4"] .calday.has.h3 { background: color-mix(in srgb, var(--rf2-b) 30%, var(--surface)); }
+html[data-ft~="refonte4"] .calday.has.h4 { background: color-mix(in srgb, var(--rf2-a) 34%, var(--surface)); }
+html[data-ft~="refonte4"] .calday small { color: color-mix(in srgb, var(--rf2-b) 75%, var(--fg)); }
+html[data-ft~="refonte4"] .calday.today { position: relative; border-color: transparent; box-shadow: 0 0 0 2px var(--rf2-b), 0 10px 26px -12px color-mix(in srgb, var(--rf2-b) 70%, transparent); }
+html[data-ft~="refonte4"] .calday.today b { color: var(--fg); font-family: var(--font-display); }
+
+/* le top 10 des stats : des barres en dégradé, le podium en or, argent et bronze */
+html[data-ft~="refonte4"] .statchart { border-radius: var(--rf-r); padding: 16px 18px; gap: 8px; }
+html[data-ft~="refonte4"] .scbar { height: 12px; border-radius: 6px; background: color-mix(in srgb, var(--fg) 7%, transparent); }
+html[data-ft~="refonte4"] .scbar i { background: var(--rf2-grad); border-radius: 6px; }
+html[data-ft~="refonte4"] .scrow:nth-of-type(1) .scbar i { background: linear-gradient(90deg, #b88a16, #ffd75e); }
+html[data-ft~="refonte4"] .scrow:nth-of-type(2) .scbar i { background: linear-gradient(90deg, #7d8794, #dfe6ee); }
+html[data-ft~="refonte4"] .scrow:nth-of-type(3) .scbar i { background: linear-gradient(90deg, #8a4b22, #e0965e); }
+html[data-ft~="refonte4"] .scrow b { font-family: var(--font-display); }
+
+/* une barre de défilement fine, le pouce en dégradé */
+html[data-ft~="refonte4"] { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--rf2-b) 55%, var(--line)) transparent; }
+html[data-ft~="refonte4"] ::-webkit-scrollbar { width: 10px; height: 10px; }
+html[data-ft~="refonte4"] ::-webkit-scrollbar-track { background: transparent; }
+html[data-ft~="refonte4"] ::-webkit-scrollbar-thumb { border-radius: 10px; border: 2px solid var(--bg); background: linear-gradient(180deg, var(--lime), var(--rf2-b), var(--rf2-a)); }
+
+/* le clavier : un anneau de focus net, la sélection de texte aux couleurs du site */
+html[data-ft~="refonte4"] :is(a, button, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid var(--rf2-b); outline-offset: 2px; border-radius: 8px; }
+html[data-ft~="refonte4"] ::selection { background: color-mix(in srgb, var(--rf2-b) 40%, transparent); color: var(--fg); }

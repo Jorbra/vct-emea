@@ -21,6 +21,10 @@ const nextConfig = {
       { source: "/brand/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, s-maxage=604800" }] },
     ];
   },
+  // the calendar lives at /calendar: the French address, once linked from the home banner, leads there
+  async redirects() {
+    return [{ source: "/calendrier", destination: "/calendar", permanent: true }];
+  },
 };
 
 export default nextConfig;

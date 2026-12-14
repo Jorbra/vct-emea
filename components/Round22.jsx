@@ -82,7 +82,7 @@ export function HomeHero({ events = [], pool = null }) {
         <p>{tr("Every qualifier, the Qualifier Playoffs and the Kickoff, with results updated live.")}</p>
         <div className="h22acts">
           <a className="btn pri" href={siteHref("kickoff")}>Kickoff ›</a>
-          {n.live > 0 ? <a className="btn h22live" href="/live"><i />{tr("{n} live", { n: n.live })}</a> : <a className="btn" href="/calendrier">{tr("Calendar")}</a>}
+          {n.live > 0 ? <a className="btn h22live" href="/live"><i />{tr("{n} live", { n: n.live })}</a> : <a className="btn" href="/calendar">{tr("Calendar")}</a>}
         </div>
       </div>
       <div className="h22nums">
