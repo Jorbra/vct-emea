@@ -3773,11 +3773,15 @@ html[data-ft~="pictos"] .ldkey-new { display: inline; }
 /* the editor's new things in preview (components/AdminHome.jsx) */
 .apercu { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
 .apercu li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.apercu li.appick { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+.apercu li.appick > input, .apbar input { width: 20px; height: 20px; margin: 0; padding: 0; flex: none; cursor: pointer; }
+.apbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin-top: 10px; padding: 8px 10px; }
+.apbar label { display: flex; align-items: center; gap: 10px; cursor: pointer; }
 .apercu li div { display: grid; gap: 2px; min-width: 0; }
 .apercu li small { color: var(--muted); }
 .apstate { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, #f5a623 18%, transparent); color: #f5a623; white-space: nowrap; }
 .apstate.on { background: color-mix(in srgb, var(--lime) 18%, transparent); color: var(--lime); }
-@media (max-width: 640px) { .apercu li { grid-template-columns: minmax(0, 1fr) auto; } .apercu li .btn { grid-column: 1 / -1; justify-self: start; } }
+@media (max-width: 640px) { .apercu li { grid-template-columns: minmax(0, 1fr) auto; } .apercu li .btn { grid-column: 1 / -1; justify-self: start; } .apercu li.appick { grid-template-columns: auto minmax(0, 1fr) auto; } .apercu li.appick .btn { grid-column: 2 / -1; } }
 
 /* rows that scroll sideways clip what overflows them: room above for the cards that rise when hovered (net zero in the layout) */
 .qualrow, .todaycar .tcrow, .othermaps > div, .informrow, .frisetrack { padding-top: 6px; margin-top: -6px; }

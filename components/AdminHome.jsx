@@ -347,6 +347,8 @@ function VisitorView() {
 function ApercuPanel({ main, call, onDone }) {
   const tr = useT();
   const [list, setList] = useState(null);
+  const [picked, setPicked] = useState([]); // the ticked ones, by name
+  const [busy, setBusy] = useState(false);
   useEffect(() => { fetch("/api/apercu").then((r) => (r.ok ? r.json() : null)).then((j) => setList(j ? j.list : [])).catch(() => setList([])); }, []);
   if (!list || !list.length) return null;
   const waiting = list.filter((x) => !x.public).length;
@@ -357,17 +359,33 @@ function ApercuPanel({ main, call, onDone }) {
       onDone(tr.server(j.message));
     } catch (e) { onDone(tr.server(e.message)); }
   };
-  // every new thing still in preview, one after the other (each like its own button)
-  const openAll = async () => {
-    if (!(await askConfirm(tr("Open the {n} new things still in preview to everyone?", { n: waiting })))) return;
-    let n = 0;
-    for (const x of list.filter((y) => !y.public)) {
-      try { await call("/api/apercu", { name: x.name, public: true }); n += 1; setList((l) => l.map((y) => (y.name === x.name ? { ...y, public: true } : y))); } catch { /* the others still */ }
-    }
-    onDone(tr("{n} new things open to everyone", { n }));
+  // the ticked new things of one of the two lists (or all those in preview), in one change
+  const many = async (names, open) => {
+    if (names.length > 1 && !(await askConfirm(open ? tr("Open these {n} new things to everyone?", { n: names.length }) : tr("Put these {n} new things back in preview? Visitors will no longer see them.", { n: names.length })))) return;
+    setBusy(true);
+    try {
+      const j = await call("/api/apercu", { names, public: open });
+      setList((l) => l.map((y) => (names.includes(y.name) ? { ...y, public: open } : y)));
+      setPicked((p) => p.filter((n) => !names.includes(n)));
+      onDone(names.length > 1 ? tr(open ? "{n} new things open to everyone" : "{n} new things back in preview", { n: names.length }) : tr.server(j.message));
+    } catch (e) { onDone(tr.server(e.message)); } finally { setBusy(false); }
+  };
+  const tick = (names, on) => setPicked((p) => (on ? [...new Set([...p, ...names])] : p.filter((n) => !names.includes(n))));
+  // above each list: tick them all, then one button for the ticked ones
+  const bar = (items, open) => {
+    if (!main || items.length < 2) return null;
+    const names = items.map((x) => x.name);
+    const on = names.filter((n) => picked.includes(n));
+    return (
+      <div className="apbar">
+        <label className="sw"><input type="checkbox" ref={(el) => { if (el) el.indeterminate = on.length > 0 && on.length < names.length; }} checked={on.length === names.length} disabled={busy} onChange={(e) => tick(names, e.target.checked)} /> {on.length ? tr("{n} ticked", { n: on.length }) : tr("Tick all")}</label>
+        <button type="button" className={"btn small" + (open && on.length ? " pri" : "")} disabled={!on.length || busy} onClick={() => many(on, open)}>{open ? tr("Open the ticked ones to everyone") : tr("Put the ticked ones back in preview")}</button>
+      </div>
+    );
   };
   const row = (x) => (
-    <li key={x.name}>
+    <li key={x.name} className={main ? "appick" : undefined}>
+      {main && <input type="checkbox" checked={picked.includes(x.name)} disabled={busy} onChange={(e) => tick([x.name], e.target.checked)} aria-label={x.title} />}
       <div><b>{x.title}</b><small>{x.text}</small>{x.href && <a className="aplink" href={x.href} target="_blank" rel="noopener">{tr("See it")} ↗</a>}</div>
       <span className={"apstate" + (x.public ? " on" : "")}>{x.public ? tr("Everyone") : tr("Editors only")}</span>
       {main && <button type="button" className={"btn small" + (x.public ? "" : " pri")} onClick={() => flip(x)}>{x.public ? tr("Back to preview") : tr("Open to everyone")}</button>}
@@ -375,13 +393,15 @@ function ApercuPanel({ main, call, onDone }) {
   );
   return (
     <section>
-      <details className="einfo" open={waiting > 0}>
+      <details className="einfo" data-nodirty open={waiting > 0}>
         <summary><b>🧪 {tr("New things in preview")}</b> {waiting > 0 && <small>{tr("{n} waiting", { n: waiting })}</small>}</summary>
+        {bar(list.filter((x) => !x.public), true)}
         {waiting > 0 ? <ul className="apercu">{list.filter((x) => !x.public).map(row)}</ul> : <p className="note">{tr("Nothing waiting in preview.")}</p>}
-        {main && waiting > 1 && <p className="row"><button type="button" className="btn small" onClick={openAll}>{tr("Open all {n} to everyone", { n: waiting })}</button></p>}
+        {main && waiting > 1 && <p className="row"><button type="button" className="btn small" disabled={busy} onClick={() => many(list.filter((x) => !x.public).map((x) => x.name), true)}>{tr("Open all {n} to everyone", { n: waiting })}</button></p>}
         {waiting < list.length && (
           <details className="apopen">
             <summary>{tr("Already open to everyone ({n})", { n: list.length - waiting })}</summary>
+            {bar(list.filter((x) => x.public), false)}
             <ul className="apercu">{list.filter((x) => x.public).map(row)}</ul>
           </details>
         )}
