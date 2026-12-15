@@ -362,7 +362,7 @@ export function MatchStrip({ events, Crest, showEvent = false, max = 12, recent 
           {cards.map((m) => {
             const left = now == null ? 0 : new Date(m.at).getTime() - now;
             return (
-              <div key={m.event + m.id} className={"mcard" + (m.live ? " live" : "")} role="button" tabIndex={0} aria-label={`${(m.a && m.a.name) || tr("TBD")} vs ${(m.b && m.b.name) || tr("TBD")}`}
+              <div key={m.event + m.id} className={"mcard" + (m.live ? " live" : "") + (recent ? " over" : "")} role="button" tabIndex={0} aria-label={`${(m.a && m.a.name) || tr("TBD")} vs ${(m.b && m.b.name) || tr("TBD")}`}
                 onClick={() => (open ? open(m.event, m.id) : window.location.assign(m.href))}
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (open) open(m.event, m.id); else window.location.assign(m.href); } }}>
                 {(() => {
@@ -387,7 +387,8 @@ export function MatchStrip({ events, Crest, showEvent = false, max = 12, recent 
                   // the maps: as they go when live, as played once over
                   const maps = m.live && m.score ? m.score.maps || [] : recent ? (m.ex && m.ex.maps) || [] : [];
                   const shown = maps.filter((x) => x.a != null && x.b != null);
-                  return shown.length > 0 && <span className="mcchips">{shown.map((x, k) => <span key={k} data-map={x.map || undefined} data-ot={overtime(x) || undefined} className={"mcchip" + (x.done === false || (m.live && k === shown.length - 1 && !x.done) ? " now" : x.a > x.b ? " wa" : " wb")}><MapScore x={x} a={m.a} b={m.b} /></span>)}</span>;
+                  if (!shown.length) return recent ? <span className="mcnomaps">{tr("The maps' scores are not available")}</span> : null;
+                  return <span className="mcchips">{shown.map((x, k) => <span key={k} data-map={x.map || undefined} data-ot={overtime(x) || undefined} className={"mcchip" + (x.done === false || (m.live && k === shown.length - 1 && !x.done) ? " now" : x.a > x.b ? " wa" : " wb")}><MapScore x={x} a={m.a} b={m.b} /></span>)}</span>;
                 })()}
                 {recent && m.ex && m.ex.mvp && <span className="mcmvp">MVP <b>{m.ex.mvp}</b></span>}
                 {m.live && m.stream && <a className="mcstream" href={m.stream} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>▶ {tr("Watch")}</a>}

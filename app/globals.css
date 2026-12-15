@@ -920,7 +920,7 @@ a.btn { display: inline-block; text-decoration: none; }
 .mswrap { position: relative; }
 .msrow { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 260px); gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 6px 0 12px; margin: -6px 0 -12px; }
 .msrow::-webkit-scrollbar { display: none; }
-.mcard { scroll-snap-align: start; display: grid; gap: 8px; align-content: start; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; color: var(--fg); text-decoration: none; }
+.mcard { scroll-snap-align: start; display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); align-content: start; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; color: var(--fg); text-decoration: none; }
 .mcard:hover { border-color: var(--link); }
 .mcard.live { border-color: #d6303a; }
 .mctop { display: flex; }
@@ -945,7 +945,9 @@ a.btn { display: inline-block; text-decoration: none; }
 .mcs { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
 .lps.lv, .schs.lv, .sc.lv { color: #e5484d; }
 /* best-of badge (Bo1 / Bo3 / Bo5) on upcoming matches */
-.mctop { align-items: center; gap: 8px; }
+.mctop { align-items: center; gap: 8px; min-width: 0; }
+.mctop .mcbadge { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; padding: 5px 8px; }
+.mctop .bobadge { flex: none; }
 .bobadge { display: inline-block; font: 700 11px/1 var(--font-body); letter-spacing: .04em; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 3px 6px; margin-left: auto; }
 .schr .bobadge { margin-left: 8px; padding: 2px 5px; font-size: 10px; }
 /* editor: match details (stream, VOD, maps) */
@@ -2268,7 +2270,7 @@ html[data-density="compact"] td, html[data-density="compact"] th { padding-block
 [data-map="Abyss"] { --maph: 265; } [data-map="Ascent"] { --maph: 205; } [data-map="Bind"] { --maph: 25; } [data-map="Breeze"] { --maph: 175; }
 [data-map="Corrode"] { --maph: 95; } [data-map="Fracture"] { --maph: 330; } [data-map="Haven"] { --maph: 45; } [data-map="Icebox"] { --maph: 195; }
 [data-map="Lotus"] { --maph: 300; } [data-map="Pearl"] { --maph: 225; } [data-map="Split"] { --maph: 0; } [data-map="Sunset"] { --maph: 15; }
-.mcchip[data-map], .livemaps [data-map], .mmlivemaps [data-map], .mfmap[data-map], .agmap th[data-map] { box-shadow: inset 3px 0 0 hsl(var(--maph) 70% 55%); }
+.livemaps [data-map], .mmlivemaps [data-map], .mfmap[data-map], .agmap th[data-map] { box-shadow: inset 3px 0 0 hsl(var(--maph) 70% 55%); }
 .agmap td { text-align: center; background: color-mix(in srgb, #ff4655 calc(var(--v, 0) * 85%), transparent); }
 .agmap td.hot { color: #fff; font-weight: 700; }
 .agmap th small { color: var(--muted); font-weight: 400; }
@@ -4621,6 +4623,8 @@ html:not([data-ft~="podium"]) .ft-podium { display: none !important; }
 
 /* a map's chip: name, first logo, score, second logo */
 .mcchip { gap: 5px; }
+/* the map's colour: a small bar (a shadow inside a rounded chip drew a crescent) */
+.mcchip[data-map]::before { content: ""; flex: none; width: 3px; height: 10px; border-radius: 2px; background: hsl(var(--maph) 70% 55%); }
 .mcmap { font-weight: 800; text-transform: uppercase; letter-spacing: .03em; margin-inline-end: 2px; }
 .mcsc { font-variant-numeric: tabular-nums; color: var(--muted); }
 .mcsc b { font-weight: 700; color: var(--fg); }
@@ -5280,6 +5284,10 @@ html[data-ft~="visuel3"] .rectile.stomp .recbig { color: #ff6b6b; }
 html[data-ft~="visuel3"] .sertag { display: inline-block; justify-self: start; align-self: start; width: max-content; margin: 2px 0 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .02em; }
 html[data-ft~="visuel3"] .sertag.dec { background: color-mix(in srgb, var(--accent, #c6f432) 18%, transparent); color: var(--accent, #c6f432); }
 html[data-ft~="visuel3"] .sertag.ot { background: rgba(255, 159, 67, .18); color: #ffa94d; }
+/* readable on the light theme too */
+:root[data-ft~="visuel3"][data-theme="light"] .sertag.dec { background: color-mix(in srgb, var(--lime-text) 14%, transparent); color: var(--lime-text); }
+:root[data-ft~="visuel3"][data-theme="light"] .sertag.ot, :root[data-ft~="cartes2"][data-theme="light"] .mstrip :is(.mcchip[data-ot], .mfmap[data-ot] em, .mmmaps tr[data-ot] .mmmap b)::after { background: rgba(176, 92, 0, .14); color: #8a4700; }
+@media (prefers-color-scheme: light) { :root[data-ft~="visuel3"]:not([data-theme="dark"]) .sertag.dec { background: color-mix(in srgb, var(--lime-text) 14%, transparent); color: var(--lime-text); } :root[data-ft~="visuel3"]:not([data-theme="dark"]) .sertag.ot, :root[data-ft~="cartes2"]:not([data-theme="dark"]) .mstrip :is(.mcchip[data-ot], .mfmap[data-ot] em, .mmmaps tr[data-ot] .mmmap b)::after { background: rgba(176, 92, 0, .14); color: #8a4700; } }
 html[data-ft~="visuel3"] .deflogo { container-type: inline-size; }
 html[data-ft~="visuel3"] .deflogo img { display: none; }
 html[data-ft~="visuel3"] .crini { display: grid; place-items: center; width: 100%; height: 100%; aspect-ratio: 1; border-radius: 28%;
@@ -5603,3 +5611,45 @@ html[data-ft~="refonte4"] :is(.searchbar, .mtp2search, .adfind):focus-within { b
 /* assez large pour lire toute l’invite */
 @media (min-width: 1100px) { html[data-ft~="refonte4"] .topbar .searchbar { flex-basis: 368px; } html[data-ft~="refonte4"] .topbar .searchbar input::placeholder { font-size: 13px; } }
 html[data-ft~="refonte4"] ::selection { background: color-mix(in srgb, var(--rf2-b) 40%, transparent); color: var(--fg); }
+
+/* ---- The results' cards, tidied up (preview "cartes3"): the teams at the same height on every card, big scores, the maps in columns ---- */
+.mcnomaps { display: none; }
+html[data-ft~="cartes3"] .msrow:has(> .mcard.over) { grid-auto-columns: minmax(min(270px, 82vw), 290px); gap: 12px; }
+html[data-ft~="cartes3"] .mcard.over { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto auto auto 1fr; gap: 0 8px; padding: 14px; }
+html[data-ft~="cartes3"] .mcard.over > :not(.mcart) { grid-column: 1 / -1; }
+html[data-ft~="cartes3"] .mcard.over .mctop { margin-bottom: 12px; }
+html[data-ft~="cartes3"] .mcard.over .mcbadge { font: 600 12px/1 var(--font-body); padding: 6px 10px; }
+html[data-ft~="cartes3"] .mcard.over > .mcev { grid-column: 1; grid-row: 2; line-height: 20px; }
+html[data-ft~="cartes3"] .mcard.over .mcr { grid-row: 3; font-size: 14px; font-weight: 600; line-height: 22px; }
+html[data-ft~="cartes3"] .mcard.over > .sertag { grid-column: 2; grid-row: 2; align-self: center; margin: 0; font-size: 10.5px; }
+/* on an event's page, with no event name above the round, the tag goes beside the round */
+html[data-ft~="cartes3"] .mcard.over:not(:has(> .mcev)) > .sertag { grid-row: 3; }
+html[data-ft~="cartes3"] .mcard.over:not(:has(> .mcev)):has(> .sertag) > .mcr { grid-column: 1; }
+html[data-ft~="cartes3"] .mcard.over > .mcart { opacity: .24; }
+html[data-ft~="cartes3"] .mcard.over .mcl { gap: 10px; min-height: 40px; }
+html[data-ft~="cartes3"] .mcard.over .sertag + .mcl, html[data-ft~="cartes3"] .mcard.over .mcr + .mcl { margin-top: 8px; }
+html[data-ft~="cartes3"] .mcard.over .mcl .teamtick { align-self: center; height: 26px; }
+html[data-ft~="cartes3"] .mcard.over .mcl .tn { flex: 1; font-size: 16px; }
+html[data-ft~="cartes3"] .mcard.over .mcs { flex: none; min-width: 22px; text-align: end; font-size: 24px; line-height: 1; }
+html[data-ft~="cartes3"] .mcard.over .mcl.lo .mcs { color: color-mix(in srgb, var(--fg) 52%, transparent); }
+html[data-ft~="cartes3"] .mcard.over .mcchips { display: grid; gap: 2px; align-content: start; margin-top: 10px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--fg) 12%, transparent); }
+html[data-ft~="cartes3"] .mcard.over .mcchip { display: grid; grid-template-columns: 3px minmax(0, 1fr) auto 18px 46px 18px; align-items: center; gap: 0 7px; min-height: 24px; padding: 0; border: 0; border-radius: 0; background: none; font-size: 13px; }
+html[data-ft~="cartes3"] .mcard.over .mcchip > *, html[data-ft~="cartes3"] .mcard.over .mcchip::before, html[data-ft~="cartes3"] .mcard.over .mcchip::after { grid-row: 1; }
+html[data-ft~="cartes3"] .mcard.over .mcchip::before { grid-column: 1; width: 3px; height: 14px; margin: 0; }
+html[data-ft~="cartes3"] .mcard.over .mcchip::after { grid-column: 3; margin: 0; }
+html[data-ft~="cartes3"] .mcard.over .mcmap { grid-column: 2; margin: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12px; color: color-mix(in srgb, var(--fg) 80%, transparent); }
+html[data-ft~="cartes3"] .mcard.over .mcwin { grid-column: 4; justify-content: center; }
+html[data-ft~="cartes3"] .mcard.over .mcsc { grid-column: 5; text-align: center; }
+html[data-ft~="cartes3"] .mcard.over .mcsc ~ .mcwin { grid-column: 6; }
+html[data-ft~="cartes3"] .mcard.over .mcwin .crest, html[data-ft~="cartes3"] .mcard.over .mcwin .crest img { width: 16px; height: 16px; }
+html[data-ft~="cartes3"] .mcard.over .mcnomaps { display: block; margin-top: 10px; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--fg) 12%, transparent); font-size: 12px; color: var(--muted); }
+html[data-ft~="cartes3"] .mcard.over .mcmvp { align-self: end; margin-top: 10px; font-size: 12px; }
+html[data-ft~="cartes3"][data-density="compact"] .mcard.over { padding: 10px 12px; }
+/* a plain colour behind the small logos: LogoContrast needs it to see a white logo on the light theme */
+html[data-ft~="cartes3"] .mcard.over .mcwin .crest { background: var(--surface); }
+html[data-ft~="cartes3"] .mcard.over .mcwin img[data-lumfix] { border-radius: 3px; padding: 1px; }
+/* the arrows beside the title, so they no longer cover a score */
+html[data-ft~="cartes3"] .mstrip:has(.mcard.over) { position: relative; }
+html[data-ft~="cartes3"] .mstrip:has(.mcard.over) .mswrap { position: static; }
+html[data-ft~="cartes3"] .mstrip:has(.mcard.over) .msarrow { top: 0; inset-inline: auto 0; transform: none; width: 36px; height: 36px; }
+html[data-ft~="cartes3"] .mstrip:has(.mcard.over) .msarrow.l { inset-inline-end: 42px; }
