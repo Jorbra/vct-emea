@@ -1100,6 +1100,7 @@ td.cmpw { color: var(--win, #6fcf6f); font-weight: 700; }
 .searchbar { position: relative; display: flex; align-items: center; gap: 8px; flex: 0 1 340px; min-width: 200px; height: 36px; padding: 0 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; color: var(--muted); }
 .searchbar:focus-within { border-color: var(--link); }
 .searchbar svg { flex: none; }
+.searchbar input { padding: 0; text-overflow: ellipsis; } /* no inner padding: the bar has its own; a prompt too long ends with … */
 .searchbar input { flex: 1; min-width: 0; appearance: none; background: none; border: 0; outline: 0; color: var(--fg); font: 14px var(--font-body); }
 .searchres { position: absolute; z-index: 40; top: calc(100% + 6px); right: 0; width: min(420px, calc(100vw - 32px)); max-height: min(70vh, 560px); overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 12px 36px rgba(0, 0, 0, .4); padding: 6px; }
 .searchnone { margin: 0; padding: 10px; font-size: 14px; color: var(--muted); }
@@ -5535,7 +5536,7 @@ html[data-ft~="refonte3"] .stat b, html[data-ft~="refonte3"] .stat strong { font
    focus net pour le clavier. Seulement de l'apparence : sans l'aperçu, rien ne change. */
 
 /* les grands titres de page : plus petits, deux lignes au plus pour les longs noms de tournoi */
-html[data-ft~="refonte4"] .topbar h1 { font-size: clamp(22px, 2.3vw, 32px); line-height: 1.08; flex: 1 1 0; min-width: 260px; }
+html[data-ft~="refonte4"] .topbar h1 { font-size: clamp(22px, 2vw, 32px); line-height: 1.08; flex: 1 1 0; min-width: 260px; }
 @media (max-width: 759px) { html[data-ft~="refonte4"] .topbar h1 { font-size: 22px; max-width: none; } }
 
 /* les onglets de section d'un tournoi (Aperçu, Phase suisse, Tableau…) : des pastilles, celle affichée en dégradé */
@@ -5571,5 +5572,10 @@ html[data-ft~="refonte4"] ::-webkit-scrollbar-track { background: transparent; }
 html[data-ft~="refonte4"] ::-webkit-scrollbar-thumb { border-radius: 10px; border: 2px solid var(--bg); background: linear-gradient(180deg, var(--lime), var(--rf2-b), var(--rf2-a)); }
 
 /* le clavier : un anneau de focus net, la sélection de texte aux couleurs du site */
-html[data-ft~="refonte4"] :is(a, button, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid var(--rf2-b); outline-offset: 2px; border-radius: 8px; }
+html[data-ft~="refonte4"] :is(a, button, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid var(--rf2-b); outline-offset: 2px; }
+/* les barres de recherche : le champ est posé dans une barre qui a déjà sa bordure, l’anneau entoure donc la barre entière */
+html[data-ft~="refonte4"] :is(.searchbar, .mtp2search, .adfind) input:focus-visible { outline: none; }
+html[data-ft~="refonte4"] :is(.searchbar, .mtp2search, .adfind):focus-within { border-color: var(--rf2-b); box-shadow: 0 0 0 1px var(--rf2-b); }
+/* assez large pour lire toute l’invite */
+@media (min-width: 1100px) { html[data-ft~="refonte4"] .topbar .searchbar { flex-basis: 368px; } html[data-ft~="refonte4"] .topbar .searchbar input::placeholder { font-size: 13px; } }
 html[data-ft~="refonte4"] ::selection { background: color-mix(in srgb, var(--rf2-b) 40%, transparent); color: var(--fg); }
