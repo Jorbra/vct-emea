@@ -1055,6 +1055,8 @@ td.cmpw { color: var(--win, #6fcf6f); font-weight: 700; }
 .tlinks a { font: 600 12px var(--font-body); color: var(--link); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; text-decoration: none; }
 .tlinks a:hover { border-color: var(--link); }
 .tinfo { padding-bottom: 8px; margin-bottom: 14px; }
+.tinfo .mark { padding: 20px 18px 10px; }
+.tinfo .mark img { width: auto; max-width: 100%; max-height: 210px; } /* a league's full logo is taller than wide */
 .vlrstage { display: block; color: var(--muted); font-size: 12px; }
 .vlragent { text-transform: capitalize; font-weight: 600; }
 .tyear th { background: var(--surface-2); color: var(--text, inherit); font-size: 14px; font-weight: 700; text-align: start; padding: 7px 12px; }

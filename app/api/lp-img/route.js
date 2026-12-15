@@ -11,8 +11,8 @@ const LISTED = new Set(VALORANT_TEAMS.map((t) => t[2]).filter(Boolean));
 export async function GET(req) {
   const u = new URL(req.url);
   const f = u.searchParams.get("f") || "";
-  // 60 px for logos, 240 px for players' photos
-  const width = u.searchParams.get("w") === "240" ? 240 : 60;
+  // 60 px for logos, 240 px for players' photos, 600 px for a tournament's full logo
+  const width = { 240: 240, 600: 600 }[u.searchParams.get("w")] || 60;
   const known = LISTED.has(f) || (!!f && itemsMention(f));
   const logo = known ? await lpLogo(f, width) : null;
   if (!logo) return new Response("Not found", { status: 404 });

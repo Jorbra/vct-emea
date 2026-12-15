@@ -66,10 +66,20 @@ function Results({ lp }) {
   );
 }
 
+/** The tournament's full logo, above its facts. The band is dark in both themes: the version for dark grounds goes there. */
+function FullLogo({ lp }) {
+  const [broken, setBroken] = useState(false);
+  const f = lp.imageDark || lp.image;
+  if (!f || broken) return null;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <div className="mark"><img src={`/api/lp-img?w=600&f=${encodeURIComponent(f)}`} alt="" onError={() => setBroken(true)} /></div>;
+}
+
 function Facts({ lp }) {
   const tr = useT();
   return (
     <div className="info tinfo">
+      <FullLogo lp={lp} />
       <h3>{tr("Tournament information")}</h3>
       <dl>{factsOf(lp).map(([k, v]) => <div key={k} style={{ display: "contents" }}><dt>{tr(k)}</dt><dd>{v}</dd></div>)}</dl>
     </div>

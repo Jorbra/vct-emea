@@ -26,7 +26,8 @@ function load(segments, update = false) {
   const entry = tournamentInfo[key];
   if (!known && !entry) return null; // only tournaments the saved information names
   const lpNow = update && updateDue(entry);
-  if (lpNow || tournamentDue(entry)) requestFetch({ kind: "tournament", page: key }, Date.now(), lpNow);
+  const noLogo = !!(entry && entry.page && entry.image === undefined); // saved before the full logo was kept: read before the waiting teams, once
+  if (lpNow || tournamentDue(entry)) requestFetch({ kind: "tournament", page: key }, Date.now(), lpNow || noLogo);
   const lp = entry && entry.page
     ? { ...mergeTournament(entry, dir), placements: entry.placements.map((p) => ({ ...p, href: dir.teams[teamSlug(p.team)] ? `/team/${teamSlug(p.team)}` : "" })) }
     : null;

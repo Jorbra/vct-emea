@@ -106,9 +106,10 @@ test("tournament page: read again after 6 hours while it is on, 2 weeks once ove
   const at = (h) => new Date(now - h * 3600000).toISOString();
   assert.equal(tournamentDue(undefined, now), true);
   assert.equal(tournamentDue({ page: "x", fetched: at(1), end: "2025-10-05" }, now), true); // saved before the matches were kept
-  assert.equal(tournamentDue({ page: "x", fetched: at(1), end: "2026-12-10", matches: [] }, now), false);
+  assert.equal(tournamentDue({ page: "x", fetched: at(1), end: "2026-12-10", matches: [], image: "" }, now), false);
+  assert.equal(tournamentDue({ page: "x", fetched: at(1), end: "2026-12-10", matches: [] }, now), true); // saved before the full logo was kept
   assert.equal(tournamentDue({ page: "x", fetched: at(7), end: "2026-12-10", matches: [] }, now), true);
-  assert.equal(tournamentDue({ page: "x", fetched: at(7 * 24), end: "2025-10-05", matches: [] }, now), false);
+  assert.equal(tournamentDue({ page: "x", fetched: at(7 * 24), end: "2025-10-05", matches: [], image: "" }, now), false);
   assert.equal(tournamentDue({ page: "x", fetched: at(15 * 24), end: "2025-10-05", matches: [] }, now), true);
 });
 
@@ -132,4 +133,16 @@ test("Liquipedia's format lines and broadcast roles in French", async () => {
   assert.equal(roleText("Korean Commentators", fr, "fr", "fr-FR"), "Commentateurs (coréen)");
   assert.equal(roleText("Hosts", fr, "fr", "fr-FR"), "Présentateurs");
   assert.equal(broadcastTab("EMEA Broadcasts", fr, "fr"), "Diffusion EMEA");
+});
+
+test("a tournament's full logo is read from its infobox, with its dark version", async () => {
+  const { parseTournamentPage } = await import("../lib/teaminfo.js");
+  const pic = (mode, dir, name) => `<div class="infobox-image ${mode}"><div class="center"><div class="floatnone"><a href="/valorant/File:${name}" class="image"><img alt="" src="/commons/images/thumb/${dir}/${name}/600px-${name}" /></a></div></div></div>`;
+  const box = (inner) => `<div class="infobox-image-wrapper">${inner}</div><div><div class="infobox-header">League Information</div></div><img src="/commons/images/thumb/a/aa/Team.png/60px-Team.png" />`;
+  const both = parseTournamentPage(box(pic("lightmode", "5/5c", "Cup_lightmode.png") + pic("darkmode", "9/93", "Cup_darkmode.png")));
+  assert.deepEqual([both.image, both.imageDark], ["5/5c/Cup_lightmode.png", "9/93/Cup_darkmode.png"]);
+  const one = parseTournamentPage(box(pic("lightmode", "9/92", "Cup_allmode.png") + pic("darkmode", "9/92", "Cup_allmode.png")));
+  assert.deepEqual([one.image, one.imageDark], ["9/92/Cup_allmode.png", ""]);
+  const none = parseTournamentPage('<img src="/commons/images/thumb/a/aa/Team.png/60px-Team.png" />');
+  assert.deepEqual([none.image, none.imageDark], ["", ""]); // a team's logo further down is not the tournament's
 });
