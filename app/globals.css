@@ -2148,10 +2148,11 @@ html[data-nospoil] .stories { display: none; }
 .wkm { display: block; font-size: 11px; padding: 2px 4px; border-radius: 3px; background: color-mix(in srgb, var(--link) 18%, transparent); color: var(--fg); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wkm.live { background: color-mix(in srgb, #ff4655 30%, transparent); }
 .wkm.done { opacity: .6; }
-html[data-accent="red"] { --lime: #ff4655; --lime-ink: #ffffff; }
-html[data-accent="blue"] { --lime: #5aa9ff; --lime-ink: #04122a; }
-html[data-accent="violet"] { --lime: #a78bfa; --lime-ink: #150a33; }
-html[data-accent="orange"] { --lime: #f2a63b; --lime-ink: #1f1200; }
+/* [data-accent] twice: stronger than the colours of :root[data-theme], which hid the accent */
+:root[data-accent="red"][data-accent] { --lime: #ff4655; --lime-ink: #ffffff; }
+:root[data-accent="blue"][data-accent] { --lime: #5aa9ff; --lime-ink: #04122a; }
+:root[data-accent="violet"][data-accent] { --lime: #a78bfa; --lime-ink: #150a33; }
+:root[data-accent="orange"][data-accent] { --lime: #f2a63b; --lime-ink: #1f1200; }
 .accents { display: flex; gap: 8px; margin-top: 10px; }
 .accdot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; }
 .accdot.on { border-color: var(--fg); }
