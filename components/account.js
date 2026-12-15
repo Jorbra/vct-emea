@@ -41,6 +41,7 @@ export function forgetAccount() {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(FAVORITES_KEY);
     localStorage.removeItem("vct-players");
+    localStorage.removeItem("vct-look"); // which of the account's choices this device has (components/look.js)
   });
   window.dispatchEvent(new Event("vct-favorites"));
   window.dispatchEvent(new Event("vct-players"));

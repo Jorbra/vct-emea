@@ -82,6 +82,6 @@ export async function PATCH(req) {
   if (!b) return badRequest();
   const name = await me();
   if (!name) return NextResponse.json({ error: "Sign in again." }, { status: 401 });
-  const r = saveAccount(getDb(), name, { favorites: b.favorites, prefs: b.prefs });
-  return r.ok ? NextResponse.json({ ok: true }, { headers: noStore }) : failed(r);
+  const r = saveAccount(getDb(), name, { favorites: b.favorites, prefs: b.prefs, look: b.look });
+  return r.ok ? NextResponse.json({ ok: true, ...(b.look ? { look: r.look } : {}) }, { headers: noStore }) : failed(r);
 }

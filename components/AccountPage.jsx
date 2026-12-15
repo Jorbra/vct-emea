@@ -9,6 +9,7 @@ import SearchBar from "./SearchBar.jsx";
 import SiteNav from "./SiteNav.jsx";
 import { accountName, applyAccount, deviceFavorites, deviceToken, forgetAccount } from "./account.js";
 import { readPlayers } from "./players.js";
+import { followLook } from "./look.js";
 
 async function post(body) {
   const r = await fetch("/api/account", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -34,6 +35,7 @@ function Door({ onIn }) {
       const theme = document.documentElement.dataset.themeMode;
       const j = await post({ action: mode, name, password, token: deviceToken(), favorites: deviceFavorites(), prefs: { lang: tr.lang, ...(theme ? { theme } : {}), players: readPlayers() } });
       applyAccount(j.account);
+      followLook(j.account);
       setPassword("");
       onIn(j.account.name);
     } catch (x) {

@@ -7,6 +7,7 @@ import { fanToken } from "./Fans.jsx";
 import { EVENT_NAMES } from "../lib/paths.js";
 import { allMatches } from "../lib/matchlist.js";
 import { AgentIcon, MapThumb } from "./Assets.jsx";
+import { lookChosen } from "./look.js";
 
 const safe = (f, d) => { try { return f(); } catch { return d; } };
 
@@ -126,12 +127,18 @@ export const DENSITY_SCRIPT = `try{if(localStorage.getItem("${DENSITY_KEY}")==="
 export function DensitySwitch() {
   const tr = useT();
   const [on, setOn] = useState(false);
-  useEffect(() => setOn(document.documentElement.dataset.density === "compact"), []);
+  useEffect(() => {
+    const sync = () => setOn(document.documentElement.dataset.density === "compact");
+    sync();
+    window.addEventListener("vct-theme", sync);
+    return () => window.removeEventListener("vct-theme", sync);
+  }, []);
   const toggle = () => {
     const next = !on;
     setOn(next);
     if (next) document.documentElement.dataset.density = "compact"; else delete document.documentElement.dataset.density;
     safe(() => (next ? localStorage.setItem(DENSITY_KEY, "compact") : localStorage.removeItem(DENSITY_KEY)), null);
+    lookChosen("density");
   };
   return <label className="sw densw"><input type="checkbox" checked={on} onChange={toggle} /> {tr("Compact mode")}</label>;
 }

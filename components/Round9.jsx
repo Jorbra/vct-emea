@@ -10,6 +10,7 @@ import { EVENT_NAMES, teamSlug } from "../lib/paths.js";
 import { localeOf } from "../lib/i18n.js";
 import { DensitySwitch } from "./Round10.jsx";
 import { FootAgents } from "./Round15.jsx";
+import { lookChosen } from "./look.js";
 
 const safe = (f, d) => { try { return f(); } catch { return d; } };
 
@@ -126,11 +127,17 @@ export const ACCENT_SCRIPT = `try{var a=localStorage.getItem("${ACCENT_KEY}");if
 export function AccentPicker() {
   const tr = useT();
   const [cur, setCur] = useState("lime");
-  useEffect(() => setCur(document.documentElement.dataset.accent || "lime"), []);
+  useEffect(() => {
+    const sync = () => setCur(document.documentElement.dataset.accent || "lime");
+    sync();
+    window.addEventListener("vct-theme", sync);
+    return () => window.removeEventListener("vct-theme", sync);
+  }, []);
   const pick = (k) => {
     setCur(k);
     if (k === "lime") delete document.documentElement.dataset.accent; else document.documentElement.dataset.accent = k;
     safe(() => (k === "lime" ? localStorage.removeItem(ACCENT_KEY) : localStorage.setItem(ACCENT_KEY, k)), null);
+    lookChosen("colours");
   };
   return (
     <div className="accents" role="radiogroup" aria-label={tr("Accent colour")}>

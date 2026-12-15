@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { pushAccount } from "./account.js";
+import { lookChosen } from "./look.js";
 import { applyTheme, currentTheme } from "../lib/theme.js";
 import { useT } from "./lang.jsx";
 import { BGFX_KEY, DENSITY_KEY, FONT_KEY, PALETTE_KEY, SIZE_KEY } from "../lib/headscripts.js";
@@ -97,6 +98,7 @@ export function ThemeSwitch() {
     // the colour of the palette, not an accent chosen before
     delete d.dataset.accent;
     try { if (k) localStorage.setItem(PALETTE_KEY, k); else localStorage.removeItem(PALETTE_KEY); localStorage.removeItem("vct-accent"); } catch { /* private mode */ }
+    lookChosen("colours");
   };
 
   const pickFx = (k) => {
@@ -104,6 +106,7 @@ export function ThemeSwitch() {
     setFx(k);
     if (k) d.dataset.bgfx = k; else delete d.dataset.bgfx;
     try { if (k) localStorage.setItem(BGFX_KEY, k); else localStorage.removeItem(BGFX_KEY); } catch { /* private mode */ }
+    lookChosen("bgfx");
   };
 
   const pickDisp = (attr, key, k) => {
@@ -111,6 +114,7 @@ export function ThemeSwitch() {
     if (k) d.dataset[attr] = k; else delete d.dataset[attr];
     setDisp({ ...d.dataset });
     try { if (k) localStorage.setItem(key, k); else localStorage.removeItem(key); } catch { /* private mode */ }
+    lookChosen(attr);
   };
 
   const [, name, Icon] = MODES.find((x) => x[0] === mode) || MODES[0];
