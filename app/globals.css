@@ -5623,7 +5623,7 @@ html[data-ft~="cartes3"] .mcard.over > .mcev { grid-column: 1; grid-row: 2; line
 html[data-ft~="cartes3"] .mcard.over .mcr { grid-row: 3; font-size: 14px; font-weight: 600; line-height: 22px; }
 html[data-ft~="cartes3"] .mcard.over > .sertag { grid-column: 2; grid-row: 2; align-self: center; margin: 0; font-size: 10.5px; }
 /* on an event's page, with no event name above the round, the tag goes beside the round */
-html[data-ft~="cartes3"] .mcard.over:not(:has(> .mcev)) > .sertag { grid-row: 3; }
+html[data-ft~="cartes3"] .mcard.over:not(:has(> .mcev)) > :is(.mcr, .sertag) { grid-row: 2; }
 html[data-ft~="cartes3"] .mcard.over:not(:has(> .mcev)):has(> .sertag) > .mcr { grid-column: 1; }
 html[data-ft~="cartes3"] .mcard.over > .mcart { opacity: .24; }
 html[data-ft~="cartes3"] .mcard.over .mcl { gap: 10px; min-height: 40px; }
