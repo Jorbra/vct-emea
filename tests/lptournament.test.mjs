@@ -106,10 +106,10 @@ test("tournament page: read again after 6 hours while it is on, 2 weeks once ove
   const at = (h) => new Date(now - h * 3600000).toISOString();
   assert.equal(tournamentDue(undefined, now), true);
   assert.equal(tournamentDue({ page: "x", fetched: at(1), end: "2025-10-05" }, now), true); // saved before the matches were kept
-  assert.equal(tournamentDue({ page: "x", fetched: at(1), end: "2026-12-10", matches: [], image: "" }, now), false);
+  assert.equal(tournamentDue({ page: "x", fetched: at(1), end: "2026-12-10", matches: [], image: "", links: [] }, now), false);
   assert.equal(tournamentDue({ page: "x", fetched: at(1), end: "2026-12-10", matches: [] }, now), true); // saved before the full logo was kept
   assert.equal(tournamentDue({ page: "x", fetched: at(7), end: "2026-12-10", matches: [] }, now), true);
-  assert.equal(tournamentDue({ page: "x", fetched: at(7 * 24), end: "2025-10-05", matches: [], image: "" }, now), false);
+  assert.equal(tournamentDue({ page: "x", fetched: at(7 * 24), end: "2025-10-05", matches: [], image: "", links: [] }, now), false);
   assert.equal(tournamentDue({ page: "x", fetched: at(15 * 24), end: "2025-10-05", matches: [] }, now), true);
 });
 
@@ -145,4 +145,25 @@ test("a tournament's full logo is read from its infobox, with its dark version",
   assert.deepEqual([one.image, one.imageDark], ["9/92/Cup_allmode.png", ""]);
   const none = parseTournamentPage('<img src="/commons/images/thumb/a/aa/Team.png/60px-Team.png" />');
   assert.deepEqual([none.image, none.imageDark], ["", ""]); // a team's logo further down is not the tournament's
+});
+
+test("a tournament's links, maps and neighbours are read from its infobox, and the neighbours get a page", async () => {
+  const { parseTournamentPage } = await import("../lib/teaminfo.js");
+  const { buildDirectory } = await import("../lib/directory.js");
+  const title = (t) => `<div><div class="infobox-header wiki-backgroundcolor-light infobox-header-2">${t}</div></div>`;
+  const html = '<div><div class="infobox-header wiki-backgroundcolor-light"><span class="infobox-buttons navigation-not-searchable">[<a href="/x">e</a>]</span>VALORANT Champions 2022</div></div>' + title("Links") + '<div><div class="infobox-center infobox-icons"><a href="https://valorantesports.com/"><i class="lp-icon lp-home"></i></a> <a href="https://play.toornament.com/x/1/"><i class="lp-icon lp-bracket"></i></a> <a href="https://drive.google.com/y"><i class="lp-icon lp-rules"></i></a> <a href="https://www.twitch.tv/z"><i class="lp-icon lp-twitch"></i></a></div></div>'
+    + title("Maps") + '<div><div class="infobox-center"><span><a href="/valorant/Ascent" title="Ascent">Ascent</a></span>&#160;• <span><a href="/valorant/Pearl" title="Pearl">Pearl</a></span></div></div>'
+    + title("Chronology") + '<div><div class="infobox-cell-2 infobox-text-left"><i class="fas fa-chevron-left"></i> <a href="/valorant/VCT/2021/Champions">Champions 2021</a></div><div class="infobox-cell-2 infobox-text-right"><a href="/valorant/VCL/2025/T%C3%BCrkiye/Stage_2">Stage 2</a> <i></i></div></div><div><div class="infobox-cell-2 infobox-text-left"><a href="/valorant/index.php?title=Cup&amp;action=edit&amp;redlink=1">Cup</a></div></div>'
+    + '<div class="fo-nttax-infobox-adbox"></div><h2>Format</h2><a href="/valorant/Other">Other</a>';
+  const t = parseTournamentPage(html);
+  assert.deepEqual(t.links.map((l) => l.type), ["Website", "Bracket", "Rules", "Twitch"]);
+  assert.equal(t.title, "VALORANT Champions 2022");
+  assert.deepEqual(t.maps, ["Ascent", "Pearl"]);
+  assert.deepEqual(t.chronology, { prev: [{ name: "Champions 2021", key: "VCT/2021/Champions" }, { name: "Cup", key: "" }], next: [{ name: "Stage 2", key: "VCL/2025/Türkiye/Stage_2" }] });
+  const dir = buildDirectory({ tournamentInfo: { A: t } });
+  assert.deepEqual(Object.keys(dir.tournaments), ["A", "VCT/2021/Champions", "VCL/2025/Türkiye/Stage_2"]);
+  assert.equal(dir.tournaments.A.name, "VALORANT Champions 2022");
+  assert.equal(dir.tournaments["VCL/2025/Türkiye/Stage_2"].name, "VCL 2025 Türkiye Stage 2");
+  const none = parseTournamentPage("<p>nothing</p>");
+  assert.deepEqual([none.links, none.maps, none.chronology], [[], [], { prev: [], next: [] }]);
 });

@@ -1057,6 +1057,16 @@ td.cmpw { color: var(--win, #6fcf6f); font-weight: 700; }
 .tinfo { padding-bottom: 8px; margin-bottom: 14px; }
 .tinfo .mark { padding: 20px 18px 10px; }
 .tinfo .mark img { width: auto; max-width: 100%; max-height: 210px; } /* a league's full logo is taller than wide */
+/* a tournament's links, maps and neighbours, under its facts */
+.tilinks { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 12px 10px; }
+.tilinks a { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 8px; color: var(--fg); font: 700 12px var(--font-body); text-decoration: none; }
+.tilinks a:hover { border-color: var(--lime); color: var(--link); }
+.timaps { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; padding: 12px 10px; }
+.timaps a { color: inherit; text-decoration: none; }
+.timaps .mapthumb { flex-direction: column; gap: 4px; width: 100%; font-size: 13px; }
+.timaps .mapthumb img { width: 100%; height: 34px; }
+.timaps a:hover b { color: var(--link); text-decoration: underline; }
+.tinfo .chron a { overflow-wrap: anywhere; }
 .vlrstage { display: block; color: var(--muted); font-size: 12px; }
 .vlragent { text-transform: capitalize; font-weight: 600; }
 .tyear th { background: var(--surface-2); color: var(--text, inherit); font-size: 14px; font-weight: 700; text-align: start; padding: 7px 12px; }
@@ -5433,7 +5443,7 @@ html[data-ft~="refonte2"] th { background: color-mix(in srgb, var(--rf2-a) 9%, v
 html[data-ft~="refonte2"] tbody tr:nth-child(even) > td { background: color-mix(in srgb, var(--fg) 2.5%, transparent); }
 html[data-ft~="refonte2"] tbody tr:hover > td { background: color-mix(in srgb, var(--rf2-b) 7%, transparent); }
 /* la barre du haut : un fin trait en dégradé dessous */
-html[data-ft~="refonte2"] .topbar { border-bottom: 0; box-shadow: 0 1px 0 color-mix(in srgb, var(--fg) 6%, transparent); position: relative; }
+html[data-ft~="refonte2"] .topbar { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; /* it scrolls away with the page: no box behind it, which cut the animated background */ border-bottom: 0; box-shadow: 0 1px 0 color-mix(in srgb, var(--fg) 6%, transparent); position: relative; }
 html[data-ft~="refonte2"] .searchbar { border-radius: 14px; }
 /* grand écran : la navigation, une pastille pleine en dégradé pour la page affichée */
 @media (min-width: 1100px) {

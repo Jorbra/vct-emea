@@ -6,11 +6,12 @@ import SiteNav from "./SiteNav.jsx";
 import { ThemeSwitch } from "./theme.jsx";
 import { EmeaMark } from "./Brand.jsx";
 import LpImg from "./LpImg.jsx";
+import LinkIcon from "./LinkIcon.jsx";
 import SearchBar from "./SearchBar.jsx";
 import { useAutoRefresh } from "./autoRefresh.js";
 import { PartTabs } from "./Round10.jsx";
 import { Flag } from "./TeamCard.jsx";
-import { AgentIcon, AgentList, MapThumb } from "./Assets.jsx";
+import { AgentIcon, AgentList, MapThumb, mapInfo } from "./Assets.jsx";
 import { localeOf } from "../lib/i18n.js";
 import { formatLine, roleText, broadcastTab } from "../lib/lpwords.js";
 
@@ -76,6 +77,43 @@ function FullLogo({ lp }) {
   return <div className="mark"><img src={`/api/lp-img?w=600&f=${encodeURIComponent(f)}`} alt="" onError={() => setBroken(true)} /></div>;
 }
 
+/** The tournament's links, its maps and the tournaments before and after it, as Liquipedia's box gives them. */
+function MoreFacts({ lp }) {
+  const tr = useT();
+  const links = (lp.links || []).filter((l) => /^https?:\/\//i.test(l.url)); // from another site: only web addresses are shown
+  const maps = lp.maps || [];
+  const { prev = [], next = [] } = lp.chronology || {};
+  const go = (t, side) => {
+    if (!t) return <span />;
+    const label = side === "prev" ? <>‹ {t.name}</> : <>{t.name} ›</>;
+    return t.key ? <a className={side === "next" ? "r" : ""} href={"/tournament/" + t.key.split("/").map(encodeURIComponent).join("/")}>{label}</a> : <span className={side === "next" ? "r" : ""}>{label}</span>;
+  };
+  return (
+    <>
+      {links.length > 0 && (
+        <>
+          <h3>{tr("Links")}</h3>
+          <div className="tilinks">
+            {links.map((l) => <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" title={tr(l.type)} aria-label={tr(l.type)}><LinkIcon type={l.type} /></a>)}
+          </div>
+        </>
+      )}
+      {maps.length > 0 && (
+        <>
+          <h3>{tr("Maps")}</h3>
+          <div className="timaps">{maps.map((m) => (mapInfo(m) ? <a key={m} href={`/map/${encodeURIComponent(m.toLowerCase())}`}><MapThumb map={m} /></a> : <MapThumb key={m} map={m} />))}</div>
+        </>
+      )}
+      {(prev.length > 0 || next.length > 0) && (
+        <>
+          <h3>{tr("Chronology")}</h3>
+          <div className="chron">{Array.from({ length: Math.max(prev.length, next.length) }, (_, i) => <div key={i} style={{ display: "contents" }}>{go(prev[i], "prev")}{go(next[i], "next")}</div>)}</div>
+        </>
+      )}
+    </>
+  );
+}
+
 function Facts({ lp }) {
   const tr = useT();
   return (
@@ -83,6 +121,7 @@ function Facts({ lp }) {
       <FullLogo lp={lp} />
       <h3>{tr("Tournament information")}</h3>
       <dl>{factsOf(lp).map(([k, v]) => <div key={k} style={{ display: "contents" }}><dt>{tr(k)}</dt><dd>{v}</dd></div>)}</dl>
+      <MoreFacts lp={lp} />
     </div>
   );
 }

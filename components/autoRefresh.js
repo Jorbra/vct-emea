@@ -18,7 +18,7 @@ const LIVE_EVERY = 20000;
 // a page waiting for what Liquipedia or vlr.gg says ("Looking for this information…"): the stamp does not cover that reading, so the
 // page is drawn again every 12 s until the note is gone, for 10 minutes at most (a page that cannot be read must not ask for ever).
 // Drawing it again is also what makes the site read the next page of its list (lib/readsoon.js).
-const WAIT_SEL = ".lpwait";
+const WAIT_SEL = "#content .lpwait"; // not the hidden copy a page being received can leave outside of it
 const WAIT_EVERY = 12000;
 const WAIT_MAX = 600000;
 

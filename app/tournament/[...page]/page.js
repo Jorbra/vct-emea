@@ -26,12 +26,12 @@ function load(segments, update = false) {
   const entry = tournamentInfo[key];
   if (!known && !entry) return null; // only tournaments the saved information names
   const lpNow = update && updateDue(entry);
-  const noLogo = !!(entry && entry.page && entry.image === undefined); // saved before the full logo was kept: read before the waiting teams, once
-  if (lpNow || tournamentDue(entry)) requestFetch({ kind: "tournament", page: key }, Date.now(), lpNow || noLogo || !entry); // never read: a visitor is waiting for it
+  const older = !!(entry && entry.page && (entry.image === undefined || entry.links === undefined)); // saved before the full logo or the links were kept: read before the waiting teams, once
+  if (lpNow || tournamentDue(entry)) requestFetch({ kind: "tournament", page: key }, Date.now(), lpNow || older || !entry); // never read: a visitor is waiting for it
   const lp = entry && entry.page
     ? { ...mergeTournament(entry, dir), placements: entry.placements.map((p) => ({ ...p, href: dir.teams[teamSlug(p.team)] ? `/team/${teamSlug(p.team)}` : "" })) }
     : null;
-  return { name: known ? known.name : key.replace(/_/g, " "), logo: known ? known.logo : "", logoDark: known ? known.logoDark : "", lp, pending: !entry, updating: !!entry && lpNow, partly: noLogo || !!(entry && entry.page && (entry.tabs || []).some((s) => !(entry.parts || {})[s])) };
+  return { name: known ? known.name : key.replace(/_/g, " "), logo: known ? known.logo : "", logoDark: known ? known.logoDark : "", lp, pending: !entry, updating: !!entry && lpNow, partly: older || !!(entry && entry.page && (entry.tabs || []).some((s) => !(entry.parts || {})[s])) };
 }
 
 /** A tournament of the achievements, with what Liquipedia says about it. */
