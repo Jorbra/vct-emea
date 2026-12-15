@@ -51,7 +51,7 @@ function load(slug, update = false) {
   // someone who is on no team of this site: the team Liquipedia gives, when it has a page here
   const otherTeam = (lp && lp.team && dir.teams[teamSlug(lp.team)] ? lp.team : "") || (known && known.team) || "";
   const lpNow = update && updateDue(entry);
-  if (lpNow || requestDue(entry)) requestFetch({ kind: "person", name, cc, team: site ? site.team : (known && known.team) || "" }, Date.now(), lpNow);
+  if (lpNow || requestDue(entry)) requestFetch({ kind: "person", name, cc, team: site ? site.team : (known && known.team) || "" }, Date.now(), lpNow || !entry); // never read: a visitor is waiting for it
   const vlrEntry = vlrInfo.players && vlrInfo.players[key];
   // the profile Liquipedia links to; only without one, what a search on vlr.gg found under this name
   const onVlr = (lp ? vlrId(lp.links, "player") : "") || (searchFound.people && searchFound.people[key] && searchFound.people[key].vlrId) || "";

@@ -37,6 +37,7 @@ function Head({ t }) {
       </div>
       {t.pending && <p className="note lpwait" role="status">{tr("Looking for this information…")}</p>}
       {t.updating && <p className="note lpwait" role="status">{tr("Updating this information…")}</p>}
+      {t.partly && !t.pending && !t.updating && <span className="lpwait" hidden />}{/* a logo or a stage still to come: the page keeps itself up to date (autoRefresh.js) */}
       {!t.pending && !lp && !t.updating && <p className="note">{tr("No information found for now.")}</p>}
     </>
   );

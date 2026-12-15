@@ -43,7 +43,7 @@ export default async function Page({ params, searchParams }) {
   if (!p && !entry && !known) notFound();
   const name = p ? p.name : known ? known.name : entry.name;
   const lpNow = (update && updateDue(entry)) || teamOutdated(entry); // old information: this page needs the former members now
-  if (lpNow || requestDue(entry)) requestFetch({ kind: "team", name }, Date.now(), lpNow);
+  if (lpNow || requestDue(entry)) requestFetch({ kind: "team", name }, Date.now(), lpNow || !entry); // never read: a visitor is waiting for it
   readSoon();
   const lang = normLang((await cookies()).get(LANG_COOKIE)?.value);
   const lp = entry && entry.page
