@@ -6,6 +6,7 @@ import SiteNav from "./SiteNav.jsx";
 import { ThemeSwitch } from "./theme.jsx";
 import SearchBar from "./SearchBar.jsx";
 import { EmeaMark } from "./Brand.jsx";
+import { eventLogo } from "../lib/eventlogo.js";
 import { useAutoRefresh } from "./autoRefresh.js";
 import Qualifier from "./Qualifier.jsx";
 import { Crest } from "./Crest.jsx";
@@ -784,7 +785,7 @@ function TournamentView({ initial, start, archive }) {
             <div className="head">{evTitle}</div>
             <div className="mark">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/emea-kickoff.png" alt="VCT EMEA Kickoff" />
+              <img src={eventLogo(event)} alt={evTitle} />
             </div>
             <h3>{tr("League Information")}</h3>
             <dl>
