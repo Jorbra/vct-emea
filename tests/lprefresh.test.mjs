@@ -20,3 +20,18 @@ test("update everything: the main events' teams first, then their players, each 
   const again = queueRefresh(db);
   assert.equal(again.waiting, r.waiting);
 });
+
+test("background round: pages waited for are read again and again until the round's limit, none started after it", async () => {
+  const { readMoreLp } = await import("../lib/readturn.js");
+  let clock = 0;
+  let queue = 2;
+  const tries = [];
+  const clocked = { now: () => clock, wait: async (ms) => { clock += ms; } };
+  await readMoreLp(10000, { ...clocked, pending: () => queue > 0, read: async () => { tries.push(clock); queue--; } });
+  assert.deepEqual(tries, [0, 2000]); // nothing is asked of the site once the list is empty
+  assert.equal(clock, 10000);
+  tries.length = 0;
+  clock = 10000;
+  await readMoreLp(10000, { ...clocked, pending: () => true, read: async () => { tries.push(clock); } });
+  assert.deepEqual(tries, []); // a round already long starts no read
+});

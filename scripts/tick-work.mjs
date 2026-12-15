@@ -9,11 +9,13 @@ if (process.env.TURSO_REPLICA_PATH) process.env.TURSO_REPLICA_PATH = path.join(p
 const t0 = Date.now();
 try {
   const { regularWork } = await import("../lib/notify.js");
-  const { readTurn } = await import("../lib/readturn.js");
+  const { readMoreLp, readTurn } = await import("../lib/readturn.js");
   await Promise.all([regularWork(), readTurn()]);
   // a full round: for the health table and the editor's Server panel
   const { noteWorked } = await import("../lib/health.js");
   noteWorked("tick");
+  // a second Liquipedia page in the same minute, 30 s after the first; none is started later than 42 s into the round
+  await readMoreLp(t0 + 42000);
 } catch (e) {
   console.log(`[tick] ${e.message}`);
   process.exitCode = 1;
