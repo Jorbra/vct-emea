@@ -15,3 +15,8 @@ test("no page shows the previews from isAdmin alone", () => {
     assert.match(ask, /seesPreviews\(\)|!asVisitor/, f);
   }
 });
+
+test("the box is not a change to save: the editor does not hold the page back when it is ticked", () => {
+  const home = fs.readFileSync(path.join(app, "../components/AdminHome.jsx"), "utf8");
+  assert.match(home, /<label className="sw apvisitor" data-nodirty>/);
+});

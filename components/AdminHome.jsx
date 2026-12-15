@@ -328,11 +328,17 @@ function QuickLive({ initial, call, onDone }) {
 function VisitorView() {
   const tr = useT();
   const [on, setOn] = useState(false);
-  useEffect(() => { setOn(visitorViewOn()); }, []);
-  const flip = () => { setOn(!on); setVisitorView(!on); };
+  const [busy, setBusy] = useState(false); // the page is on its way: the home page can take a few seconds
+  useEffect(() => {
+    const sync = () => { setOn(visitorViewOn()); setBusy(false); };
+    sync();
+    window.addEventListener("pageshow", sync); // back to this page with the browser's button
+    return () => window.removeEventListener("pageshow", sync);
+  }, []);
+  const flip = () => { setOn(!on); setBusy(true); setVisitorView(!on); };
   return (
-    <label className="sw apvisitor">
-      <input type="checkbox" checked={on} onChange={flip} /> {tr("See the site as a visitor (opens the home page; the new things in preview are hidden in this browser, for a day at most)")}
+    <label className="sw apvisitor" data-nodirty>
+      <input type="checkbox" checked={on} disabled={busy} onChange={flip} /> {busy ? "⏳ " : ""}{tr("See the site as a visitor (opens the home page; the new things in preview are hidden in this browser, for a day at most)")}
     </label>
   );
 }
