@@ -7,7 +7,7 @@ import { readSoon } from "../../../lib/readsoon.js";
 import { teamSlug } from "../../../lib/paths.js";
 import { requestFetch, tournamentDue, updateDue } from "../../../lib/teamfetch.js";
 import { getDb } from "../../../lib/db.js";
-import { isAdmin } from "../../../lib/session.js";
+import { seesPreviews } from "../../../lib/session.js";
 import { shownApercu } from "../../../lib/apercu.js";
 import { mergeTournament } from "../../../lib/tournamentview.js";
 
@@ -40,7 +40,7 @@ export default async function Page({ params, searchParams }) {
   const t = load(page, (await searchParams).maj === "1"); // opened from the search bar: read again now
   if (!t) notFound();
   readSoon();
-  const full = shownApercu(getDb(), await isAdmin()).includes("tournoi");
+  const full = shownApercu(getDb(), await seesPreviews()).includes("tournoi");
   return <LpTournamentPage t={t} full={full} lang={normLang((await cookies()).get(LANG_COOKIE)?.value)} />;
 }
 

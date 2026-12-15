@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { typing } from "./autoRefresh.js";
 import { makeT } from "../lib/i18n.js";
 import { adminHrefForPath } from "../lib/paths.js";
+import { setVisitorView } from "./visitorView.js";
 
 /**
  * The way into the editor, on every page outside it, only for those who have access: the E key on a computer, a button on touch
@@ -22,18 +23,20 @@ export function openEditor(href = adminHrefForPath(window.location.pathname)) {
   a.remove();
 }
 
-export default function EditorAccess({ lang, isAdmin }) {
+export default function EditorAccess({ lang, isAdmin, asVisitor }) {
   const pathname = usePathname();
   const inEditor = /^\/admin(\/|$)/.test(pathname || "");
   useEffect(() => {
-    if (inEditor || !isAdmin) return undefined;
+    if (inEditor || !isAdmin || asVisitor) return undefined;
     const onKey = (e) => {
       if (e.key.toLowerCase() !== "e" || e.ctrlKey || e.metaKey || e.altKey || e.repeat || typing()) return;
       openEditor(); // tabs change the address without a new page: the event is read from it when the key is pressed
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [inEditor, isAdmin]);
+  }, [inEditor, isAdmin, asVisitor]);
+  // in the visitor's view, the button's place says so and leads out of it, on the editor's pages too
+  if (isAdmin && asVisitor) return <button type="button" className="btn edfab visview pri" onClick={() => setVisitorView(false)}>{`👁 ${makeT(lang)("Leave the visitor's view")}`}</button>;
   if (inEditor || !isAdmin) return null;
   const tr = makeT(lang);
   // the button is a plain link to a new tab; its address follows the page (tabs change it without a new page) just before

@@ -14,7 +14,7 @@ const nunito = Nunito({ subsets: ["latin", "latin-ext"], display: "swap", preloa
 const inter = Inter({ subsets: ["latin", "latin-ext"], display: "swap", preload: false, variable: "--ff-inter" });
 const chakra = Chakra_Petch({ weight: ["500", "600", "700"], subsets: ["latin", "latin-ext"], display: "swap", preload: false, variable: "--ff-chakra" });
 const barlowCond = Barlow_Condensed({ weight: ["600", "700", "800"], subsets: ["latin", "latin-ext"], display: "swap", variable: "--ff-barlow-cond" });
-import { isAdmin } from "../lib/session.js";
+import { isAdmin, visitorView } from "../lib/session.js";
 import EditorAccess from "../components/EditorAccess";
 import AccountSync from "../components/AccountSync";
 import MobileTabs from "../components/MobileTabs";
@@ -66,7 +66,7 @@ export default async function RootLayout({ children }) {
   // the new things this visitor sees: all of them for an editor (preview), those opened to everyone otherwise
   let ft = [];
   // an editor who asked to see the site as a visitor (editor, "New things in preview") gets only what is open to everyone
-  const asVisitor = jar.get("vct-visitor-view")?.value === "1";
+  const asVisitor = admin && (await visitorView());
   try { ft = shownApercu(getDb(), admin && !asVisitor); } catch { /* no database yet: none */ }
   if (ft.includes("refonte4") && !ft.includes("refonte3")) ft.push("refonte3"); // refonte 4 finishes refonte 3
   if (ft.includes("refonte3") && !ft.includes("refonte2")) ft.push("refonte2"); // refonte 3 is drawn on top of refonte 2
@@ -97,8 +97,8 @@ export default async function RootLayout({ children }) {
         <LangProvider lang={lang}><LazyLiveTeamBanner /><LazyWelcome teams={welcomeTeams} /></LangProvider>
         <div id="content" tabIndex={-1}>{children}</div>
         <LangProvider lang={lang}><SiteFooter /><BackToTop /></LangProvider>
-        <EditorAccess lang={lang} isAdmin={admin} />
-        {admin && <LangProvider lang={lang}><LazyUpdateNotice /></LangProvider>}
+        <EditorAccess lang={lang} isAdmin={admin} asVisitor={asVisitor} />
+        {admin && !asVisitor && <LangProvider lang={lang}><LazyUpdateNotice /></LangProvider>}
         <LazyMatchAlerts />
         <LangProvider lang={lang}><MobileTabs /><LazyResultToast /><LazyCloseAlerts /><Motion /><LazyMatchNightTheme /><TeamTheme /><LazyCommandPalette /><LazyKeyHelp /><LogoContrast />{ft.includes("fenetre") && <AskHost />}</LangProvider>
         <ScoreFlash />

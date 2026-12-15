@@ -11,6 +11,7 @@ import { EVENT_NAMES } from "../lib/paths.js";
 import { allMatches, editorAgenda, eventData, matchesOf } from "../lib/matchlist.js";
 import { formatMatchTime, TIME_EVENTS } from "../lib/schedule.js";
 import { eventStatus, formatDates } from "../lib/status.js";
+import { setVisitorView, visitorViewOn } from "./visitorView.js";
 import BotPanel from "./BotPanel.jsx";
 import { BulkScores, MissingLogos } from "./Round9.jsx";
 import { ControlRoom } from "./Round10.jsx";
@@ -323,18 +324,15 @@ function QuickLive({ initial, call, onDone }) {
 }
 
 /** What is missing before an event starts (or while it runs). */
-/** "See the site as a visitor": this browser hides the new things still in preview (cookie read by app/layout.js), until switched back. */
+/** "See the site as a visitor": this browser hides the new things still in preview (lib/session.js visitorView), until switched back. */
 function VisitorView() {
   const tr = useT();
   const [on, setOn] = useState(false);
-  useEffect(() => { setOn(/(?:^|;\s*)vct-visitor-view=1/.test(document.cookie)); }, []);
-  const flip = () => {
-    document.cookie = on ? "vct-visitor-view=; path=/; max-age=0; samesite=lax" : "vct-visitor-view=1; path=/; max-age=86400; samesite=lax";
-    window.location.reload();
-  };
+  useEffect(() => { setOn(visitorViewOn()); }, []);
+  const flip = () => { setOn(!on); setVisitorView(!on); };
   return (
     <label className="sw apvisitor">
-      <input type="checkbox" checked={on} onChange={flip} /> {tr("See the site as a visitor (the new things in preview are hidden in this browser, for a day at most)")}
+      <input type="checkbox" checked={on} onChange={flip} /> {tr("See the site as a visitor (opens the home page; the new things in preview are hidden in this browser, for a day at most)")}
     </label>
   );
 }
