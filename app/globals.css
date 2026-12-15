@@ -1627,7 +1627,7 @@ body { background: var(--bg); }
   body:has(.sitenav) { padding-inline-start: 220px; }
   .sitenav {
     position: fixed !important; inset-block: 0; inset-inline-start: 0; top: 0 !important; width: 220px; box-sizing: border-box;
-    flex-direction: column; gap: 2px; margin: 0; padding: 14px 10px; overflow-y: auto; border: 0; border-inline-end: 1px solid var(--line);
+    flex-direction: column; gap: 2px; margin: 0 !important; padding: 14px 10px; overflow-y: auto; border: 0; border-inline-end: 1px solid var(--line);
     background: color-mix(in srgb, var(--surface) 70%, var(--bg)); z-index: 40;
   }
   .sitenav a { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 0; border-radius: 8px; color: var(--muted); font-size: 14px; }
@@ -1687,7 +1687,7 @@ body { background: var(--bg); }
 /* sections and cards: a little more air and contrast */
 .mcard, .livecard, .pickem, .recordbox, .trend, .einfo, .tablewrap { border-color: var(--line); }
 h2 { letter-spacing: .03em; }
-@media (min-width: 1100px) { .home .topbar .brandh { visibility: hidden; } .sitenav a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+@media (min-width: 1100px) { .home .topbar .brandh { visibility: hidden; } .sitenav a span { min-width: 0; white-space: normal; line-height: 1.25; } }
 @media (max-width: 560px) {
   .fmvs { gap: 6px; }
   .fmname { font-size: 16px; white-space: normal; overflow-wrap: anywhere; overflow: visible; max-width: 100%; }
@@ -4621,6 +4621,8 @@ html:not([data-ft~="podium"]) .ft-podium { display: none !important; }
 .mcsc { font-variant-numeric: tabular-nums; color: var(--muted); }
 .mcsc b { font-weight: 700; color: var(--fg); }
 .mcsc b.won { color: var(--lime-text, var(--lime)); }
+/* the loser is dimmed too: with a white accent (Carbon), the winner has the colour of the text */
+:is(.mcsc, .gdone li):has(b:is(.won, .w)) b:not(.won, .w), .rivrow:has(> a.w) > a:not(.w) { color: color-mix(in srgb, var(--fg) 52%, transparent); font-weight: 500; }
 
 /* ---- the table of agents and their abilities (preview « agtable ») */
 html:not([data-ft~="agtable"]) .ft-agtable { display: none !important; }
