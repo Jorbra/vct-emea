@@ -5384,6 +5384,10 @@ html[data-ft~="refonte2"] body {
     var(--bg);
   background-attachment: fixed;
 }
+/* un fond animé choisi dans le menu du thème : la page reste transparente pour le laisser voir partout (son fond opaque ne le
+   montrait plus que sous les pages courtes), et il prend le seul accent de la refonte au lieu du rouge du direct */
+html[data-ft~="refonte"][data-bgfx] body { background: transparent; }
+html[data-ft~="refonte2"][data-bgfx]::before { --live: var(--rf2-b); }
 /* les titres : Chakra Petch, le grand titre en dégradé, les titres de section soulignés d'un trait en dégradé */
 html[data-ft~="refonte2"] :is(h1, h2, h3.sub) { font-family: var(--font-display); letter-spacing: -.005em; }
 html[data-ft~="refonte2"] h1 { font-weight: 700; text-transform: uppercase; letter-spacing: .01em; }
