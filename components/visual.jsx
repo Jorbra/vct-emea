@@ -189,11 +189,13 @@ export function TeamTheme() {
   const palette = useTeamPalette(team && team.logo);
   useEffect(() => {
     const root = document.documentElement;
-    const vars = ["--lime", "--lime-ink", "--band", "--band-fg", "--team-2", "--team-raw"];
+    const vars = ["--lime", "--lime-ink", "--band", "--band-fg", "--team-2", "--team-raw", "--rf2-ink", "--rf2-end"];
     const c = team ? themeColors(palette, dark) : null;
     if (!c) { vars.forEach((v) => root.style.removeProperty(v)); delete root.dataset.teamtheme; return; }
     root.style.setProperty("--lime", c.accent);
     root.style.setProperty("--lime-ink", c.accentInk);
+    root.style.setProperty("--rf2-ink", c.accentInk);
+    root.style.setProperty("--rf2-end", dark ? "#ffffff" : "#000000");
     root.style.setProperty("--band", c.band);
     root.style.setProperty("--band-fg", c.bandInk);
     root.style.setProperty("--team-2", c.second);
