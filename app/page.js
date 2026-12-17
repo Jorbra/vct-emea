@@ -2,6 +2,8 @@ import { cookies } from "next/headers";
 import Home from "../components/Home";
 import { getDb, getState } from "../lib/db.js";
 import { LANG_COOKIE, normLang } from "../lib/i18n.js";
+import { seasonFor } from "../lib/season27db.js";
+import { seesPreviews } from "../lib/session.js";
 import { workSoon } from "../lib/readsoon.js";
 import { homeSpotlight } from "../lib/round13.js";
 import { publicState } from "../lib/publicstate.js";
@@ -40,5 +42,5 @@ export default async function Page() {
   workSoon();
   const lang = normLang((await cookies()).get(LANG_COOKIE)?.value);
   const { spot, elo, podium, form } = await keepFor("home", 300000, computeHome);
-  return <Home initial={publicState(getState(getDb()))} spot={spot} form={form} podium={podium} elo={elo} lang={lang} />;
+  return <Home initial={publicState(getState(getDb()))} spot={spot} form={form} podium={podium} elo={elo} season={await seasonFor(getDb(), await seesPreviews())} lang={lang} />;
 }

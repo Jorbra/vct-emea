@@ -232,7 +232,7 @@ export default function AdminHome({ initial, onOpen, call, onDone }) {
   if (classic || !A) {
     return (
       <div className="adhome">
-        <p className="guidelink"><a className="btn" href="/admin/nouveautes">{tr("What's new and how it works")}</a>{A && <button type="button" className="btn" onClick={() => setClassic(false)}>✨ {tr("New layout")}</button>}</p>
+        <p className="guidelink"><a className="btn" href="/admin/saison-2027">🗓️ {tr("The 2027 season")}</a><a className="btn" href="/admin/nouveautes">{tr("What's new and how it works")}</a>{A && <button type="button" className="btn" onClick={() => setClassic(false)}>✨ {tr("New layout")}</button>}</p>
         {A && <EditorKpis initial={initial} />}
         {A && <EditorSearch initial={initial} onOpen={onOpen} />}
         {A && <SlashToSearch />}
@@ -265,6 +265,7 @@ export default function AdminHome({ initial, onOpen, call, onDone }) {
               <span className="adnicon" aria-hidden="true">{icon}</span><span className="adnlabel">{label}</span>{n > 0 && <span className="adnbadge">{n}</span>}
             </button>
           ))}
+          <a className="adnlink" href="/admin/saison-2027">🗓️ {tr("The 2027 season")}</a>
           <a className="adnlink" href="/admin/nouveautes">📘 {tr("What's new and how it works")}</a>
           <button type="button" className="adnlink" onClick={() => setClassic(true)}>↺ {tr("Former layout")}</button>
         </nav>

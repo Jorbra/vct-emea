@@ -1,5 +1,6 @@
 "use client";
 
+import { HomeSteps } from "./Season27.jsx";
 import { useMemo } from "react";
 import { LangProvider, LangSwitch, useT } from "./lang.jsx";
 import { ThemeSwitch } from "./theme.jsx";
@@ -172,7 +173,7 @@ function MyTeams({ initial }) {
   );
 }
 
-function HomeView({ initial, spot = [], form = [], podium = [], elo = {} }) {
+function HomeView({ initial, spot = [], form = [], podium = [], elo = {}, season = null }) {
   const tr = useT();
   const ev = useMemo(() => eventStatus(initial), [initial]);
   const info = initial.info || {};
@@ -245,6 +246,8 @@ function HomeView({ initial, spot = [], form = [], podium = [], elo = {} }) {
 
       <div data-block="myteams"><MyTeams initial={initial} /></div>
       <div data-block="news"><LatestNews news={initial.news} /></div>
+
+      <div data-block="season27"><HomeSteps season={season} /></div>
 
       <section data-block="kickoff">
         <h2><a href={siteHref("kickoff")}>VCT 2027: EMEA Kickoff</a></h2>

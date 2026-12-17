@@ -7,6 +7,12 @@ import { useT } from "./lang.jsx";
 import { resultText, timeLeft } from "../lib/maj40.js";
 
 /** Is this new thing shown to this visitor (lib/apercu.js, set on <html data-ft> by app/layout.js)? */
+/** The same, after the first drawing (the server does not know it there): false, then whether it is shown. */
+export function useFt(name) {
+  const [on, setOn] = useState(false);
+  useEffect(() => setOn(ftOn(name)), [name]);
+  return on;
+}
 export const ftOn = (name) => typeof document !== "undefined" && String(document.documentElement.dataset.ft || "").split(/\s+/).includes(name);
 
 /** "in 2 h 15", "in 3 days", "in 12 min": beside a coming match's time (preview "match2"). */

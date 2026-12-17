@@ -6,6 +6,7 @@ import SiteNav from "./SiteNav.jsx";
 import { ThemeSwitch } from "./theme.jsx";
 import { EmeaMark } from "./Brand.jsx";
 import LpImg from "./LpImg.jsx";
+import { Crest } from "./Crest.jsx";
 import LinkIcon from "./LinkIcon.jsx";
 import SearchBar from "./SearchBar.jsx";
 import { useAutoRefresh } from "./autoRefresh.js";
@@ -154,11 +155,13 @@ function Classic({ t }) {
 // ---- the full page
 
 /** A team's logo and name, with a link when it has a page here. */
-function Team({ name, teams, right = false }) {
+export function Team({ name, teams, right = false }) {
   const t = (teams && teams[name]) || {};
   if (!name) return <span className="ltteam muted">TBD</span>;
   const label = t.href ? <a href={t.href}>{name}</a> : <span>{name}</span>;
-  return <span className={"ltteam" + (right ? " right" : "")}>{right ? <>{label}<LpImg f={t.logo} dark={t.logoDark} /></> : <><LpImg f={t.logo} dark={t.logoDark} />{label}</>}</span>;
+  // a team of the site (the 2027 season's steps): its own logo here, else Liquipedia's, else the site's default one
+  const mark = t.site !== undefined && (t.site || !t.logo) ? <Crest team={{ name, logo: t.site }} /> : <LpImg f={t.logo} dark={t.logoDark} />;
+  return <span className={"ltteam" + (right ? " right" : "")}>{right ? <>{label}{mark}</> : <>{mark}{label}</>}</span>;
 }
 
 const Person = ({ name, cc, people }) => <span className="ltperson"><Flag cc={cc} />{people && people[name] ? <a href={people[name]}>{name}</a> : name}</span>;
@@ -291,7 +294,7 @@ function Match({ m, teams, people, lang }) {
   );
 }
 
-function Matches({ lp, lang }) {
+export function Matches({ lp, lang }) {
   const tr = useT();
   // one part per stage or round, in the order they first come (a bracket lists its matches branch by branch), by time within it
   const groups = new Map();
@@ -319,7 +322,7 @@ function Matches({ lp, lang }) {
 const COLS = { Match: "Matches", Game: "Maps" };
 const STATUS = { up: "up", seedup: "up", stayup: "mid", stay: "mid", down: "down", staydown: "down" };
 
-function Standings({ lp }) {
+export function Standings({ lp }) {
   const tr = useT();
   return (
     <div className="ltgroups">
@@ -347,7 +350,7 @@ function Standings({ lp }) {
   );
 }
 
-function Teams({ lp }) {
+export function Teams({ lp }) {
   const tr = useT();
   // the countries of the players (main rosters), as Liquipedia's "Country Representation"
   const lands = useMemo(() => {
@@ -470,13 +473,13 @@ function Counted({ lp }) {
   );
 }
 
-function Stats({ lp }) {
+export function Stats({ lp }) {
   const tr = useT();
   if (lp.stats.length) return <>{lp.stats.map((t, i) => <StatTable key={i} table={t} lp={lp} />)}<p className="hint">{tr("Click a column to sort.")}</p></>;
   return <Counted lp={lp} />;
 }
 
-function Broadcast({ lp }) {
+export function Broadcast({ lp }) {
   const tr = useT();
   const [tab, setTab] = useState(0);
   const cur = lp.talent[tab] || lp.talent[0];

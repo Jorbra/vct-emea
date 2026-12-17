@@ -18,6 +18,8 @@ import { scoreLabel } from "../lib/scoretext.js";
 import { EVENT_NAMES, siteHref, teamSlug } from "../lib/paths.js";
 import { TIME_EVENTS } from "../lib/schedule.js";
 import { WeekView } from "./Round9.jsx";
+import { MonthSteps } from "./Season27.jsx";
+import { stepHref, stepName, stepOf } from "../lib/season27.js";
 
 const REGIONS = [
   ["all", "All", null],
@@ -27,6 +29,9 @@ const REGIONS = [
   ["kickoff", "Kickoff", ["kickoff"]],
   ["gc", "Game Changers", ["gc"]],
 ];
+// the circuits of the 2027 season's steps each region shows (lib/season27.js)
+const STEPS_OF = { all: ["emea", "gc"], s27: ["emea"], gc: ["gc"] };
+const STEP_REGION = ["s27", "VCT EMEA Stage 1", []];
 // The page is drawn by the server at Paris time (most visitors), then in the visitor's own time zone once known: the
 // same page when they are the same, so the calendar shows at once instead of after the JavaScript.
 const SERVER_TZ = "Europe/Paris";
@@ -42,7 +47,9 @@ const pad = (n) => String(n).padStart(2, "0");
 
 function Agenda({ days, tz }) {
   const tr = useT();
-  const open = useOpenMatch();
+  const openMatch = useOpenMatch();
+  // a match of a step of the 2027 season opens that step's page
+  const open = (event, id) => { const s = stepOf(event); if (s) window.location.href = stepHref(s); else openMatch(event, id); };
   const fmtDay = new Intl.DateTimeFormat(localeOf(tr.lang), { weekday: "long", day: "numeric", month: "long", timeZone: tz });
   const fmtHour = new Intl.DateTimeFormat(localeOf(tr.lang), { hour: "2-digit", minute: "2-digit", timeZone: tz });
   const [openDays, setOpenDays] = useState({});
@@ -75,7 +82,7 @@ function Agenda({ days, tz }) {
           <div key={m.event + m.id} className={"schm mclick" + (done ? " done" : "")} role="button" tabIndex={0} onClick={() => open(m.event, m.id)}
             onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(m.event, m.id); } }}>
             <span className="schh">{fmtHour.format(new Date(m.at))}</span>
-            <span className="schr">{tr(EVENT_NAMES[m.event])}</span>
+            <span className="schr">{m.step ? stepName(stepOf(m.step), tr) : tr(EVENT_NAMES[m.event])}</span>
             <span className="schteams">
               <span className={"scht" + (m.win === "a" ? " w" : m.win ? " lo" : "")}><Crest team={m.a} /><span className="tn">{(m.a && m.a.name) || tr("TBD")}</span></span>
               <span className="schs">{done ? scoreLabel(m, tr) : "vs"}</span>
@@ -91,7 +98,7 @@ function Agenda({ days, tz }) {
   );
 }
 
-function View({ initial }) {
+function View({ initial, season }) {
   const tr = useT();
   useAutoRefresh();
   const fav = useFavorites();
@@ -106,14 +113,16 @@ function View({ initial }) {
     if (mine !== SERVER_TZ) { setTz(mine); setMonth(monthOf(new Date(), mine)); }
   }, []);
 
-  const all = useMemo(() => allMatches(initial).filter((m) => m.at), [initial]);
+  const all = useMemo(() => [...allMatches(initial).filter((m) => m.at), ...(season ? season.matches : [])], [initial, season]);
   const events = useMemo(() => TIME_EVENTS.map((e) => ({
     event: e, href: siteHref(e), items: matchesOf(e, eventData(initial, e)), times: (initial.times && initial.times[e]) || {},
     live: (initial.live && initial.live[e]) || {}, extra: (initial.extra && initial.extra[e]) || {}, stream: (initial.info && initial.info[e] && initial.info[e].stream) || "",
   })), [initial]);
-  const allowed = REGIONS.find((r) => r[0] === region)[2];
+  const regions = season ? [...REGIONS, STEP_REGION] : REGIONS;
+  const allowed = regions.find((r) => r[0] === region)[2];
+  const circuits = STEPS_OF[region] || [];
   const isFav = (m) => [m.a, m.b].some((t) => t && t.name && fav.has(teamSlug(t.name)));
-  const shown = all.filter((m) => (!allowed || allowed.includes(m.event)) && (!favOnly || isFav(m)));
+  const shown = all.filter((m) => (!allowed || (m.step ? circuits.includes(stepOf(m.step).circuit) : allowed.includes(m.event))) && (!favOnly || isFav(m)));
   const feedQuery = [allowed ? `region=${region}` : "", favOnly && fav.list.length ? `teams=${fav.list.slice(0, 30).map(encodeURIComponent).join(",")}` : ""].filter(Boolean).join("&");
   const feed = `/api/calendar${feedQuery ? `?${feedQuery}` : ""}`;
   const [origin, setOrigin] = useState("");
@@ -157,7 +166,7 @@ function View({ initial }) {
       <nav className="crumbs" aria-label={tr("Breadcrumb")}><a href="/">{tr("Home")}</a> › <span>{tr("Calendar")}</span></nav>
       <div className="calbar">
         <div className="navpills" role="group" aria-label={tr("Region")}>
-          {REGIONS.map(([k, l]) => <button key={k} type="button" aria-pressed={region === k} data-on={region === k} onClick={() => setRegion(k)}>{l === "All" ? tr("All") : l}</button>)}
+          {regions.map(([k, l]) => <button key={k} type="button" aria-pressed={region === k} data-on={region === k} onClick={() => setRegion(k)}>{l === "All" ? tr("All") : l}</button>)}
           <button type="button" aria-pressed={favOnly} data-on={favOnly} onClick={() => setFavOnly(!favOnly)}>★ {tr("My teams")}</button>
         </div>
         <div className="calmonth">
@@ -168,6 +177,7 @@ function View({ initial }) {
       </div>
       <div className="navpills calview" role="group" aria-label={tr("View")}><button type="button" data-on={view === "month"} aria-pressed={view === "month"} onClick={() => setView("month")}>{tr("Month")}</button><button type="button" data-on={view === "week"} aria-pressed={view === "week"} onClick={() => setView("week")}>{tr("Week")}</button></div>
       {view === "week" ? <WeekView matches={shown} /> : grid}
+      {view !== "week" && <MonthSteps season={season} month={month} circuits={circuits} />}
       <MatchModalProvider state={initial} events={events}>
         <div className="sched calagenda"><Agenda days={days} tz={tz} /></div>
       </MatchModalProvider>
@@ -184,6 +194,6 @@ function View({ initial }) {
   );
 }
 
-export default function CalendarPage({ initial, lang }) {
-  return <LangProvider lang={lang}><View initial={initial} /></LangProvider>;
+export default function CalendarPage({ initial, season = null, lang }) {
+  return <LangProvider lang={lang}><View initial={initial} season={season} /></LangProvider>;
 }

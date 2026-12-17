@@ -1,5 +1,6 @@
 "use client";
 
+import { stepHref, stepOf } from "../lib/season27.js";
 import { useEffect, useMemo, useState } from "react";
 import { useT } from "./lang.jsx";
 import { Crest } from "./Crest.jsx";
@@ -89,7 +90,8 @@ export function WeekView({ matches }) {
   if (!start) return null;
   const key = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
   const byDay = new Map(days.map((d) => [key(d), []]));
-  for (const m of matches) { const d = new Date(m.at); const k = key(d); if (byDay.has(k)) byDay.get(k).push(m); }
+  const none = { name: tr("TBD") };
+  for (const x of matches) { const m = x.a && x.b ? x : { ...x, a: x.a || none, b: x.b || none }; const d = new Date(m.at); const k = key(d); if (byDay.has(k)) byDay.get(k).push(m); }
   const hours = [...new Set([...byDay.values()].flat().map((m) => new Date(m.at).getHours()))].sort((a, b) => a - b);
   const fmt = new Intl.DateTimeFormat(localeOf(tr.lang), { weekday: "short", day: "numeric" });
   const move = (n) => setStart(new Date(start.getFullYear(), start.getMonth(), start.getDate() + n * 7));
@@ -106,7 +108,7 @@ export function WeekView({ matches }) {
               const list = byDay.get(key(d)).filter((m) => new Date(m.at).getHours() === h);
               return (
                 <div key={`${h}${key(d)}`} className="wkcell">
-                  {list.slice(0, 4).map((m) => <a key={m.event + m.id} href={`/match/${m.event}/${m.id}`} className={"wkm" + (m.live ? " live" : m.sa != null ? " done" : "")} title={`${m.a.name} vs ${m.b.name}`}>{(m.a.tag || m.a.name).slice(0, 6)}–{(m.b.tag || m.b.name).slice(0, 6)}</a>)}
+                  {list.slice(0, 4).map((m) => <a key={m.event + m.id} href={m.step ? stepHref(stepOf(m.step)) : `/match/${m.event}/${m.id}`} className={"wkm" + (m.live ? " live" : m.sa != null ? " done" : "")} title={`${m.a.name} vs ${m.b.name}`}>{(m.a.tag || m.a.name).slice(0, 6)}–{(m.b.tag || m.b.name).slice(0, 6)}</a>)}
                   {list.length > 4 && <small>+{list.length - 4}</small>}
                 </div>
               );
