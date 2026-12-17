@@ -123,3 +123,13 @@ test("the steps whose page already existed open it, and take no second place on 
   assert.equal(short.length, all.length - 3);
   assert.ok(short.every((s) => !["e-q1", "e-q2", "e-pi"].includes(s.id)));
 });
+
+test("the EMEA Kickoff shows in each of its months, with exact dates or months only", async () => {
+  const { kickoffInMonth: at } = await import("../lib/season27.js");
+  const months = (k) => [0, 1, 2].filter((m) => at(k, 2027, m));
+  assert.deepEqual(months({ start: "2027-01", end: "2027-02" }), [0, 1]);
+  assert.deepEqual(months({ start: "2027-01-14", end: "2027-01-31" }), [0]);
+  assert.deepEqual(months({ start: "2027-02-01" }), [1]);
+  assert.deepEqual(months({ start: "", end: "" }), []);
+  assert.equal(at({ start: "2026-12", end: "2027-01" }, 2026, 11), true);
+});

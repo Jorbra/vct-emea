@@ -14,5 +14,5 @@ export default async function Page() {
   const season = await seasonFor(getDb(), await seesPreviews());
   if (!season) notFound();
   readSoon();
-  return <SeasonHub steps={season.steps} lang={normLang((await cookies()).get(LANG_COOKIE)?.value)} />;
+  return <SeasonHub steps={season.steps} kickoff={season.kickoff} lang={normLang((await cookies()).get(LANG_COOKIE)?.value)} />;
 }

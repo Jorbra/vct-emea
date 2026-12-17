@@ -30,7 +30,7 @@ const REGIONS = [
   ["gc", "Game Changers", ["gc"]],
 ];
 // the circuits of the 2027 season's steps each region shows (lib/season27.js)
-const STEPS_OF = { all: ["emea", "gc"], s27: ["emea"], gc: ["gc"] };
+const STEPS_OF = { all: ["kickoff", "emea", "gc"], kickoff: ["kickoff"], s27: ["kickoff", "emea"], gc: ["gc"] };
 const STEP_REGION = ["s27", "VCT EMEA Stage 1", []];
 // The page is drawn by the server at Paris time (most visitors), then in the visitor's own time zone once known: the
 // same page when they are the same, so the calendar shows at once instead of after the JavaScript.

@@ -15,7 +15,8 @@ import GcSeason from "./GcSeason.jsx";
 import Stage1 from "./Stage1.jsx";
 import { localeOf } from "../lib/i18n.js";
 import { formatLine } from "../lib/lpwords.js";
-import { CIRCUITS, STEPS, inMonth, nextSteps, stepHref, stepName, stepOf } from "../lib/season27.js";
+import { formatDates } from "../lib/status.js";
+import { CIRCUITS, STEPS, inMonth, kickoffInMonth, nextSteps, stepHref, stepName, stepOf } from "../lib/season27.js";
 
 const STATE = { over: ["done", "Finished"], on: ["live", "Live"], next: ["open", "Upcoming"] };
 
@@ -40,6 +41,20 @@ export function StepCard({ s, circuit = false }) {
       <span className="evtitle">{stepName(s, tr)}</span>
       <span className="evdates">{stepWhen(s, tr)}</span>
       {circuit && <span className="evmeta">{CIRCUITS[s.circuit]}</span>}
+    </a>
+  );
+}
+
+const KICKOFF = "/vctemea/kickoff/overview";
+/** The EMEA Kickoff, where the season starts, with its own dates. */
+function KickoffCard({ k }) {
+  const tr = useT();
+  const [c, w] = k.state === "done" ? STATE.over : k.state === "live" ? STATE.on : STATE.next;
+  return (
+    <a className={"evcard s27card rg-emea " + c} href={KICKOFF}>
+      <span className="evtop"><span className={"evstate " + c}>{tr(w)}</span><span className="evcount">{k.count}/12 {tr("teams")}</span></span>
+      <span className="evtitle">EMEA Kickoff</span>
+      <span className="evdates">{formatDates(k, tr.lang) || tr("Dates to be announced")}</span>
     </a>
   );
 }
@@ -170,7 +185,7 @@ function StepView({ data, lang }) {
   return (
     <div className="wrap teampage lttour s27">
       <Top title={name} crumbs={<><a href="/saison/2027">{tr("The 2027 season")}</a> › <span>{CIRCUITS[x.circuit]}</span> › <span>{name}</span></>} />
-      <nav className="s27steps" aria-label={CIRCUITS[x.circuit]}>{same.map((s) => <a key={s.id} href={stepHref(s)} aria-current={s.id === x.id ? "page" : undefined}>{stepName(s, tr)}</a>)}</nav>
+      <nav className="s27steps" aria-label={CIRCUITS[x.circuit]}>{x.circuit === "emea" && <a href={KICKOFF}>EMEA Kickoff</a>}{same.map((s) => <a key={s.id} href={stepHref(s)} aria-current={s.id === x.id ? "page" : undefined}>{stepName(s, tr)}</a>)}</nav>
       <div className="thead"><div>
         <div className="tname">{CIRCUITS[x.circuit]} · {name}</div>
         <div className="tsub"><State s={x} /> {stepWhen(x, tr)}{x.size ? ` · ${tr("{n} teams", { n: x.size })}` : ""}</div>
@@ -203,7 +218,7 @@ export default function StepPage({ data, lang }) {
   return <LangProvider lang={lang}><StepView data={data} lang={lang} /></LangProvider>;
 }
 
-function HubView({ steps }) {
+function HubView({ steps, kickoff }) {
   const tr = useT();
   useAutoRefresh();
   return (
@@ -212,7 +227,7 @@ function HubView({ steps }) {
       {Object.entries(CIRCUITS).map(([c, title]) => (
         <section key={c} id={c}>
           <h2>{title}</h2>
-          <div className="evgrid">{STEPS.filter((s) => s.circuit === c).map((s) => { const x = steps.find((y) => y.id === s.id); return x ? <StepCard key={s.id} s={x} /> : (
+          <div className="evgrid">{c === "emea" && kickoff && <KickoffCard k={kickoff} />}{STEPS.filter((s) => s.circuit === c).map((s) => { const x = steps.find((y) => y.id === s.id); return x ? <StepCard key={s.id} s={x} /> : (
             <a key={s.id} className="evcard s27card rg-emea" href={stepHref(s)}><span className="evtitle">{stepName(s, tr)}</span><span className="evmeta">{s.old[1]}</span></a>
           ); })}</div>
           {c === "emea" ? <Stage1 /> : <GcSeason />}
@@ -222,8 +237,8 @@ function HubView({ steps }) {
     </div>
   );
 }
-export function SeasonHub({ steps, lang }) {
-  return <LangProvider lang={lang}><HubView steps={steps} /></LangProvider>;
+export function SeasonHub({ steps, kickoff, lang }) {
+  return <LangProvider lang={lang}><HubView steps={steps} kickoff={kickoff} /></LangProvider>;
 }
 
 /** The home page: what is being played and what comes next. */
@@ -243,11 +258,12 @@ export function HomeSteps({ season }) {
 export function MonthSteps({ season, month, circuits }) {
   const tr = useT();
   const list = season ? season.steps.filter((s) => circuits.includes(s.circuit) && inMonth(s, month.y, month.m)) : [];
-  if (!list.length) return null;
+  const kick = season && circuits.includes("kickoff") && kickoffInMonth(season.kickoff, month.y, month.m);
+  if (!list.length && !kick) return null;
   return (
     <section className="s27month">
       <h2>{tr("Tournaments of the month")}</h2>
-      <div className="s27chips">{list.map((s) => (
+      <div className="s27chips">{kick && <a href={KICKOFF} className="s27chip emea"><b>EMEA Kickoff</b><small>VCT EMEA · {formatDates(season.kickoff, tr.lang)}</small></a>}{list.map((s) => (
         <a key={s.id} href={stepHref(s)} className={"s27chip " + s.circuit}><b>{stepName(s, tr)}</b><small>{CIRCUITS[s.circuit]} · {stepWhen(s, tr)}</small></a>
       ))}</div>
     </section>
