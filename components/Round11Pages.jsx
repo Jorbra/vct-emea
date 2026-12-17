@@ -10,6 +10,8 @@ import { Crest } from "./Crest.jsx";
 import { PartTabs } from "./Round10.jsx";
 import { EmptyState } from "./Round11.jsx";
 import { SeasonTimeline } from "./Season17.jsx";
+import Stage1 from "./Stage1.jsx";
+import GcSeason from "./GcSeason.jsx";
 
 function Top({ title }) {
   const tr = useT();
@@ -62,7 +64,7 @@ function Season({ feed, timeline = [] }) {
   return (
     <div className="wrap teampage">
       <Top title={tr("The season's feed")} />
-      <SeasonTimeline lanes={timeline} />
+      <SeasonTimeline lanes={timeline} /><Stage1 /><GcSeason title="Game Changers EMEA 2027" />
       <PartTabs value={kind} onChange={setKind} label={tr("Show")} items={[["all", tr("All")], ["result", tr("Results")], ["qualified", tr("Qualified")], ["transfer", tr("Transfers")]]} />
       {shown.length === 0 ? <EmptyState text={tr("Nothing yet.")} /> : (
         <ol className="sfeed">{shown.map((x, i) => (

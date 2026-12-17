@@ -7,6 +7,7 @@ import TeamCard from "./TeamCard.jsx";
 import { useT } from "./lang.jsx";
 import { Schedule, When, useLiveScore, useMatchClick } from "./matchTime.jsx";
 import { matchesOf } from "../lib/matchlist.js";
+import GcSeason from "./GcSeason.jsx";
 
 function Side({ team, score, win, lo }) {
   const tr = useT();
@@ -174,6 +175,7 @@ export default function Regional({ event = "tr", data, tab }) {
 
   return (
     <div className="panel">
+      {de8 && <GcSeason />}
       <section>
         <h2>{tr("Format")}</h2>
         {de8 ? (

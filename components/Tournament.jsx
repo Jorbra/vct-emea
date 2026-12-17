@@ -1,5 +1,6 @@
 "use client";
 
+import Stage1 from "./Stage1.jsx";
 import { useEffect, useMemo, useState } from "react";
 import { LangProvider, LangSwitch, useT } from "./lang.jsx";
 import SiteNav from "./SiteNav.jsx";
@@ -824,6 +825,8 @@ function TournamentView({ initial, start, archive }) {
         </aside>
         )}
       </div>
+      {/* what the Kickoff leads to, the whole width of the page */}
+      {isKick && <Stage1 />}
       </MatchModalProvider>
       </MatchTimes>
 

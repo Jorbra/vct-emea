@@ -5654,3 +5654,41 @@ html[data-ft~="cartes3"] .mstrip:has(.mcard.over) { position: relative; }
 html[data-ft~="cartes3"] .mstrip:has(.mcard.over) .mswrap { position: static; }
 html[data-ft~="cartes3"] .mstrip:has(.mcard.over) .msarrow { top: 0; inset-inline: auto 0; transform: none; width: 36px; height: 36px; }
 html[data-ft~="cartes3"] .mstrip:has(.mcard.over) .msarrow.l { inset-inline-end: 42px; }
+
+/* ---- The Game Changers 2027 season (preview "gcsaison", components/GcSeason.jsx): always on a dark panel, like the announcement ---- */
+.gcseason { display: none; --gk: #ff4655; --g1: #17a09e; --g2: #eaa31b; --gy: #f8d30f; --gq: #d4ff1f; --gr: #d8d8d5; }
+html[data-ft~="gcsaison"] .gcseason:not(.stage1), html[data-ft~="stage1"] .gcseason.stage1 { display: block; }
+.gcscroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; background: linear-gradient(115deg, #141414 62%, #3a2a10 88%, #8a6410 112%); }
+.gcsvg { display: block; width: 100%; min-width: 980px; height: auto; font-family: var(--font-display); }
+.gcsvg text { text-anchor: middle; fill: #e9e9e6; }
+.gcgrid { stroke: rgba(255, 255, 255, .13); stroke-width: 1; }
+.gcline { fill: none; stroke: var(--gk); stroke-width: 2; }
+.gcline.s1 { stroke: var(--g1); } .gcline.s2 { stroke: var(--g2); } .gcline.gcc { stroke: var(--gy); }
+.gcsvg .gcname { font-weight: 800; text-transform: uppercase; }
+.gcsvg .gcteams { font-weight: 600; }
+.gcsvg .gcrow text { font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.gcsvg .gcrow.q text { fill: var(--gq); }
+.gcsvg .gcmonth { font-size: 17px; font-weight: 700; text-transform: uppercase; }
+.gcsvg .gcsource { font-size: 14px; font-weight: 600; text-transform: uppercase; }
+.gcsvg .gclabel { font-size: 15px; font-weight: 700; fill: var(--gk); paint-order: stroke; stroke: #141414; stroke-width: 4px; }
+.gcsvg .gclabel[text-anchor="end"] { text-anchor: end; } .gcsvg .gclabel[text-anchor="start"] { text-anchor: start; }
+.gcsvg .gclabel.s1 { fill: #35c4c1; } .gcsvg .gclabel.s2 { fill: var(--g2); } .gcsvg .gclabel.gcc { fill: var(--gy); }
+.gcbox rect { fill: var(--gy); } .gcbox text { fill: #14140f; }
+.gcsvg .gcbox text { fill: #14140f; }
+.gcbox.ko rect { fill: var(--gk); } .gcbox.s1 rect { fill: var(--g1); } .gcbox.s2 rect { fill: var(--g2); } .gcbox.reg rect { fill: var(--gr); } .gcbox.qual rect { fill: var(--gq); }
+.gcbox.gcc rect { fill: #141414; stroke: var(--gy); stroke-width: 2; } .gcsvg .gcbox.gcc text { fill: var(--gy); }
+.gclist { display: none; margin: 0; padding: 0; list-style: none; }
+.gclist ul { display: grid; gap: 8px; margin: 8px 0 18px; padding: 0; list-style: none; }
+.gcm { font: 800 17px var(--font-display); text-transform: uppercase; }
+.gcitem { --c: var(--gy); display: grid; gap: 3px; padding: 10px 12px; border: 1px solid var(--line); border-inline-start: 5px solid var(--c); border-radius: 10px; background: var(--surface); font-size: 14px; }
+.gcitem.ko { --c: var(--gk); } .gcitem.s1 { --c: var(--g1); } .gcitem.s2 { --c: var(--g2); } .gcitem.reg { --c: var(--muted); } .gcitem.qual { --c: var(--gq); }
+.gcitem small, .gcitem span { color: var(--muted); font-size: 13px; } .gcitem small:empty { display: none; }
+@media (max-width: 759px) { .gcscroll { display: none; } .gclist { display: block; } }
+/* VCT EMEA Stage 1 (preview "stage1", components/Stage1.jsx) */
+.stage1 .gcscroll { background: linear-gradient(115deg, #4a5a12 -30%, #1d1a22 26%, #1d1a22 74%, #3a2468 118%); }
+.s1line { fill: none; stroke: #e4e4e0; stroke-width: 2; }
+.s1box polygon { fill: #d8d8d5; } .s1box.lime polygon { fill: #d4ff1f; } .s1box.white polygon { fill: #fff; } .s1box.violet polygon { fill: #6a1fff; } .s1box.plum polygon { fill: #472a4f; }
+.gcsvg .s1box text { fill: #14140f; } .gcsvg .s1box:is(.violet, .plum) text { fill: #f2f2ee; }
+.s1num polygon { fill: #17171a; stroke: #e4e4e0; stroke-width: 2; } .gcsvg .s1num text { font-size: 16px; font-weight: 700; }
+.gcsvg .s1from { text-anchor: end; font-size: 16px; font-weight: 700; text-transform: uppercase; }
+.gcitem.s1-lime { --c: #b8e02a; } .gcitem.s1-white, .gcitem.s1-qual { --c: var(--muted); } .gcitem.s1-violet { --c: #6a1fff; } .gcitem.s1-plum { --c: #8d4f9e; }
