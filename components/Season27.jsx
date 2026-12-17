@@ -212,7 +212,9 @@ function HubView({ steps }) {
       {Object.entries(CIRCUITS).map(([c, title]) => (
         <section key={c} id={c}>
           <h2>{title}</h2>
-          <div className="evgrid">{steps.filter((s) => s.circuit === c).map((s) => <StepCard key={s.id} s={s} />)}</div>
+          <div className="evgrid">{STEPS.filter((s) => s.circuit === c).map((s) => { const x = steps.find((y) => y.id === s.id); return x ? <StepCard key={s.id} s={x} /> : (
+            <a key={s.id} className="evcard s27card rg-emea" href={stepHref(s)}><span className="evtitle">{stepName(s, tr)}</span><span className="evmeta">{s.old[1]}</span></a>
+          ); })}</div>
           {c === "emea" ? <Stage1 /> : <GcSeason />}
         </section>
       ))}

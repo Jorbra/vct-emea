@@ -112,3 +112,14 @@ test("a page never read is asked for first; one read lately is left alone", () =
   const pages = Object.fromEntries(STEPS.map((s) => [s.id, []])); pages["g-kick"] = ["A"]; pages["g-c1"] = ["B"];
   assert.deepEqual(pagesDue(steps, pages, { B: { fetched: new Date(now - 3600000).toISOString() } }, now), [{ page: "A", first: true }]);
 });
+
+test("the steps whose page already existed open it, and take no second place on the calendar and the home page", async () => {
+  const { STEPS: all, buildSeason: build, slimSteps: slim, stepHref: href, stepOf: of } = await import("../lib/season27.js");
+  const { parsePath } = await import("../lib/paths.js").then((m) => ({ parsePath: m.parsePath }));
+  assert.deepEqual(["e-q1", "e-q2", "e-pi"].map((id) => href(of(id))), ["/vctemea/eu/qualifier-1/overview", "/vctemea/eu/qualifier-2/overview", "/vctemea/eu/playoff/overview"]);
+  assert.equal(href(of("e-q3")), "/saison/2027/emea/qualifier-3");
+  if (parsePath) for (const id of ["e-q1", "e-q2", "e-pi"]) assert.ok(parsePath(href(of(id))));
+  const short = slim(build());
+  assert.equal(short.length, all.length - 3);
+  assert.ok(short.every((s) => !["e-q1", "e-q2", "e-pi"].includes(s.id)));
+});

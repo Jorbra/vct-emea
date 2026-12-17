@@ -1,11 +1,11 @@
 import { cookies } from "next/headers";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import StepPage from "../../../../../components/Season27";
 import { shownApercu } from "../../../../../lib/apercu.js";
 import { getDb } from "../../../../../lib/db.js";
 import { LANG_COOKIE, makeT, normLang } from "../../../../../lib/i18n.js";
 import { readSoon } from "../../../../../lib/readsoon.js";
-import { CIRCUITS, stepAt, stepName } from "../../../../../lib/season27.js";
+import { CIRCUITS, stepAt, stepHref, stepName } from "../../../../../lib/season27.js";
 import { stepPage } from "../../../../../lib/season27db.js";
 import { seesPreviews } from "../../../../../lib/session.js";
 
@@ -16,6 +16,8 @@ export default async function Page({ params }) {
   const { circuit, step } = await params;
   const db = getDb();
   if (!shownApercu(db, await seesPreviews()).includes("etapes27")) notFound();
+  const s = stepAt(circuit, step);
+  if (s && s.old) redirect(stepHref(s));
   const data = await stepPage(db, circuit, step);
   if (!data) notFound();
   readSoon();

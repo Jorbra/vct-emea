@@ -43,6 +43,7 @@ function StepForm({ r, data }) {
   return (
     <form className="s27form" onSubmit={save}>
       <div className="s27now">
+        {step.old && <p>{tr("On the site, this step opens the page that was already there: {name}.", { name: step.old[1] })}</p>}
         {r.pages.length ? r.pages.map((p) => { const x = data.read[p]; return <p key={p}>📄 <a href={link(p)} target="_blank" rel="noopener noreferrer">{p.replace(/_/g, " ")}</a> <small>{r.auto ? tr("found by itself") + " · " : ""}{!x ? tr("not read yet") : !x.ok ? "⚠️ " + tr("no such page") : `${x.matches} ${tr("Matches").toLowerCase()}`}</small></p>; }) : <p className="muted">{tr("No Liquipedia page yet: the site looks for it every 6 hours.")}</p>}
         <p>{tr("Teams")} : <b>{r.teams.length ? r.teams.map((t) => t.name).join(", ") : "–"}</b></p>
         {r.ranking.length > 0 && <p>{tr("Final places")} : <b>{r.ranking.join(", ")}</b></p>}
