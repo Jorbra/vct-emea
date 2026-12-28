@@ -23,7 +23,11 @@ const nextConfig = {
   },
   // the calendar lives at /calendar: the French address, once linked from the home banner, leads there
   async redirects() {
-    return [{ source: "/calendrier", destination: "/calendar", permanent: true }];
+    return [
+      { source: "/calendrier", destination: "/calendar", permanent: true },
+      // asked for by some browsers and apps on their own: the tab icon (not permanent, so that a next icon is not stuck)
+      { source: "/favicon.ico", destination: "/brand/app-icon-32.png", permanent: false },
+    ];
   },
 };
 

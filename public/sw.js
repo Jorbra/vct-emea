@@ -1,6 +1,7 @@
 // The site as an application: pages and their files kept for when the network is gone, and the match alerts.
 // v3: drops the copies of v2, which could hold a page kept in place of a built file
-const CACHE = "vct-v3";
+// v4: drops the old icons of the application
+const CACHE = "vct-v4";
 const OFFLINE = `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hors ligne · VCT EMEA</title>
 <body style="font-family:system-ui;background:#121212;color:#eee;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center;padding:16px">
 <div><h1>Hors ligne</h1><p>Pas de réseau, et cette page n'a pas encore été ouverte sur cet appareil.</p><p>Le programme de la semaine reste consultable :</p><p><a style="color:#ff4655;font-weight:700" href="/calendar">Calendrier</a> · <a style="color:#ff4655" href="/ce-soir">Ce soir</a> · <a style="color:#ff4655" href="/">Accueil</a></p></div></body></html>`;
@@ -63,8 +64,8 @@ self.addEventListener("push", (event) => {
   try { d = event.data ? event.data.json() : {}; } catch { /* not ours: the default text below */ }
   event.waitUntil(self.registration.showNotification(d.title || "VCT EMEA", {
     body: d.body || "",
-    icon: "/brand/icon-192.png",
-    badge: "/brand/icon-192.png",
+    icon: "/brand/app-icon-192.png",
+    badge: "/brand/app-icon-192.png",
     tag: d.tag,
     data: { url: d.url || "/" },
   }));

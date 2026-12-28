@@ -21,7 +21,7 @@ test("bot: every embed dressed the same way", () => {
   const a = styleAnswer({ embeds: [{ title: "x" }, { title: "y", color: 1, footer: { text: "note" } }], components: [1] }, "https://site.test", "fr");
   assert.equal(a.embeds[0].color, 0xc9f03c);
   assert.equal(a.embeds[0].author.name, "VCT EMEA");
-  assert.equal(a.embeds[0].author.icon_url, "https://site.test/brand/icon-192.png");
+  assert.equal(a.embeds[0].author.icon_url, "https://site.test/brand/app-icon-192.png");
   assert.match(a.embeds[0].footer.text, /site\.test/);
   assert.equal(a.embeds[1].color, 1);
   assert.equal(a.embeds[1].footer.text, "note · site.test");

@@ -44,7 +44,12 @@ export async function generateMetadata() {
     metadataBase: new URL(`${proto}://${host}`),
     title: "VCT EMEA",
     description,
-    icons: { icon: "/brand/emea-icon.png", apple: "/brand/icon-192.png" }, // browser tab, phone home screen
+    // browser tab and phone home screen: the site's own icon (the X before a bracket); the X alone stays the competition's mark.
+    // New names, so that browsers do not keep showing the old icon they hold for a week.
+    icons: {
+      icon: [{ url: "/brand/app-icon.svg", type: "image/svg+xml" }, { url: "/brand/app-icon-32.png", sizes: "32x32", type: "image/png" }],
+      apple: [{ url: "/brand/app-icon-apple-180.png", sizes: "180x180" }],
+    },
     openGraph: { siteName: "VCT EMEA", type: "website", title: "VCT EMEA", description, images: [{ url: "/brand/emea-kickoff.png" }] },
     twitter: { card: "summary", title: "VCT EMEA", description, images: ["/brand/emea-kickoff.png"] },
   };
